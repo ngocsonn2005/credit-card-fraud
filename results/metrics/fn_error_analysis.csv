@@ -1,0 +1,36 @@
+tx_index,Time,Amount,V14,V12,V17,V10,missed_count,total_methods,mean_fraud_prob,nearest_normal_dist,nearest_fraud_dist,k5_fraud_neighbors,error_diagnosis,missed_by_methods
+3943,47545.0,0.76,-1.044,0.655,1.143,-0.586,9,9,0.0078,0.44,6.136,0,Overlap (Lẫn sâu vào cụm Class 0),"Baseline (None), Random Undersampling, SMOTE, Borderline-SMOTE, ADASYN, SMOTE-Tomek, SMOTE-ENN, Balanced Random Forest, Class-Weighted (Algorithm-level)"
+13410,129186.0,7.18,0.275,-0.709,0.473,1.714,9,9,0.0148,3.635,6.899,0,Overlap (Lẫn sâu vào cụm Class 0),"Baseline (None), Random Undersampling, SMOTE, Borderline-SMOTE, ADASYN, SMOTE-Tomek, SMOTE-ENN, Balanced Random Forest, Class-Weighted (Algorithm-level)"
+10170,86376.0,323.77,-1.509,1.0,2.27,-2.07,9,9,0.0719,4.777,10.176,0,Overlap (Lẫn sâu vào cụm Class 0),"Baseline (None), Random Undersampling, SMOTE, Borderline-SMOTE, ADASYN, SMOTE-Tomek, SMOTE-ENN, Balanced Random Forest, Class-Weighted (Algorithm-level)"
+8628,76857.0,1.0,-4.684,-0.945,4.134,-2.101,8,9,0.177,2.569,6.136,0,Overlap (Lẫn sâu vào cụm Class 0),"Baseline (None), Random Undersampling, SMOTE, Borderline-SMOTE, ADASYN, SMOTE-Tomek, SMOTE-ENN, Class-Weighted (Algorithm-level)"
+18345,159844.0,45.51,-6.066,-3.502,0.334,-2.223,3,9,0.6615,6.928,6.058,3,Thuộc cụm Fraud đặc trưng,"Baseline (None), Borderline-SMOTE, Class-Weighted (Algorithm-level)"
+10884,102572.0,0.01,0.797,-9.128,-13.033,-24.588,2,9,0.6237,63.064,38.823,3,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),"ADASYN, Class-Weighted (Algorithm-level)"
+1153,28242.0,730.86,-3.182,-3.835,-5.841,-3.651,2,9,0.6522,7.72,8.451,2,Vùng biên sát Class 0 (Borderline Overlap),"Baseline (None), Class-Weighted (Algorithm-level)"
+4110,48884.0,19.73,-3.455,-3.53,-7.14,-2.496,2,9,0.703,4.266,4.483,3,Vùng biên sát Class 0 (Borderline Overlap),"Baseline (None), Class-Weighted (Algorithm-level)"
+12943,126219.0,25.0,-5.749,-3.273,-2.705,-3.216,1,9,0.6096,7.181,6.35,3,Thuộc cụm Fraud đặc trưng,Class-Weighted (Algorithm-level)
+14280,134928.0,0.0,-10.516,-4.548,0.463,-4.07,1,9,0.7333,8.87,4.677,4,Thuộc cụm Fraud đặc trưng,Class-Weighted (Algorithm-level)
+4264,49985.0,360.0,-3.725,-2.385,-2.816,-2.893,1,9,0.763,7.275,6.392,2,Thuộc cụm Fraud đặc trưng,Baseline (None)
+4856,53727.0,112.45,-2.954,-4.382,-5.586,-2.705,1,9,0.7637,5.369,4.873,3,Thuộc cụm Fraud đặc trưng,Baseline (None)
+1865,34256.0,19.02,-4.653,-2.243,-3.219,-2.133,1,9,0.7893,5.293,5.61,3,Vùng biên sát Class 0 (Borderline Overlap),Baseline (None)
+15643,143354.0,1.0,-7.556,-3.542,-2.114,-2.733,1,9,0.8967,9.115,2.884,5,Thuộc cụm Fraud đặc trưng,Baseline (None)
+15478,142409.0,2.0,-4.267,-3.192,-2.82,-3.076,0,9,0.6885,10.867,10.39,4,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+1197,28726.0,99.99,-4.83,-5.488,-11.118,-7.801,0,9,0.7778,43.291,34.936,4,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+10699,96291.0,33.59,-4.329,-6.147,-3.355,-5.666,0,9,0.8167,14.79,18.14,0,Overlap (Lẫn sâu vào cụm Class 0),None (Bắt được bởi tất cả)
+8021,73408.0,16.48,-5.339,-2.289,-5.231,-3.943,0,9,0.8489,5.107,4.483,3,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+423,7672.0,1.0,-6.763,-8.167,-3.754,-5.009,0,9,0.8504,9.756,7.747,4,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+13415,129222.0,4.87,-7.772,-4.478,-1.304,-2.972,0,9,0.8704,9.444,2.884,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+2963,41164.0,5.3,-16.338,-14.154,-21.091,-12.982,0,9,0.9,22.043,7.166,4,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+10623,94362.0,1.0,-3.926,-10.592,-12.462,-22.187,0,9,0.9052,50.719,21.624,5,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+11485,115691.0,17.06,-5.766,-4.053,-9.567,-3.514,0,9,0.9063,7.741,5.875,4,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+15477,142394.0,320.01,-6.619,-4.603,-7.165,-4.937,0,9,0.9237,9.826,6.692,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+19738,169966.0,245.0,-6.417,-5.03,-4.615,-5.246,0,9,0.9281,8.82,6.692,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+14949,138942.0,727.91,-7.132,-5.694,-5.522,-6.565,0,9,0.93,10.619,8.714,4,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+14649,137211.0,39.45,-6.989,-5.26,-5.995,-5.18,0,9,0.9307,8.794,6.978,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+18461,160665.0,0.77,-13.203,-7.836,-3.009,-6.121,0,9,0.9489,13.061,8.975,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+2928,40918.0,0.76,-8.528,-7.492,-9.699,-5.291,0,9,0.95,11.571,8.121,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+10733,97235.0,9.82,-3.547,-12.894,-18.372,-15.232,0,9,0.96,35.357,18.298,5,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+591,12597.0,1.0,-18.494,-17.229,-14.441,-11.854,0,9,0.9607,21.934,9.593,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+711,18675.0,188.78,-9.81,-13.556,-17.542,-12.939,0,9,0.9611,23.666,11.941,5,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+778,20332.0,1.0,-14.005,-14.225,-12.122,-13.175,0,9,0.9689,25.966,11.941,5,Outlier / Cô lập (Xa cả cụm Fraud lẫn Normal),None (Bắt được bởi tất cả)
+600,13126.0,1.0,-13.884,-15.479,-18.103,-11.562,0,9,0.97,20.096,7.166,4,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)
+2949,41116.0,3.79,-14.556,-14.275,-25.163,-11.298,0,9,0.98,23.932,7.665,5,Thuộc cụm Fraud đặc trưng,None (Bắt được bởi tất cả)

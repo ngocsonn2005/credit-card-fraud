@@ -1,0 +1,28 @@
+method,compared_against,metric,n_folds,baseline_mean,method_mean,mean_diff,std_diff,win_tie_loss,wilcoxon_p_value,paired_t_p_value,significant_p05
+Random Undersampling,Baseline (None),recall,15,0.7048,0.8857,0.181,0.1914,10/5/0,0.004809,0.003285,True
+Random Undersampling,Baseline (None),f1_score,15,0.7812,0.7293,-0.0518,0.1138,5/1/9,0.109421,0.110489,False
+Random Undersampling,Baseline (None),pr_auc,15,0.8447,0.8575,0.0128,0.033,10/3/2,0.041327,0.167915,True
+SMOTE,Baseline (None),recall,15,0.7048,0.8857,0.181,0.1914,10/5/0,0.004809,0.003285,True
+SMOTE,Baseline (None),f1_score,15,0.7812,0.8888,0.1077,0.1486,10/4/1,0.007616,0.016886,True
+SMOTE,Baseline (None),pr_auc,15,0.8447,0.8706,0.0259,0.0299,11/4/0,0.001469,0.005868,True
+Borderline-SMOTE,Baseline (None),recall,15,0.7048,0.8476,0.1429,0.2087,9/4/2,0.019673,0.022597,True
+Borderline-SMOTE,Baseline (None),f1_score,15,0.7812,0.8887,0.1075,0.148,10/3/2,0.011997,0.016611,True
+Borderline-SMOTE,Baseline (None),pr_auc,15,0.8447,0.8562,0.0115,0.0379,8/4/3,0.116664,0.275488,False
+ADASYN,Baseline (None),recall,15,0.7048,0.8571,0.1524,0.2242,10/2/3,0.016679,0.023411,True
+ADASYN,Baseline (None),f1_score,15,0.7812,0.8779,0.0967,0.1608,11/0/4,0.033006,0.041034,True
+ADASYN,Baseline (None),pr_auc,15,0.8447,0.8676,0.0229,0.031,9/6/0,0.004178,0.01521,True
+SMOTE-Tomek,Baseline (None),recall,15,0.7048,0.8857,0.181,0.1914,10/5/0,0.004809,0.003285,True
+SMOTE-Tomek,Baseline (None),f1_score,15,0.7812,0.8888,0.1077,0.1486,10/4/1,0.007616,0.016886,True
+SMOTE-Tomek,Baseline (None),pr_auc,15,0.8447,0.8706,0.0259,0.0299,11/4/0,0.001469,0.005868,True
+SMOTE-ENN,Baseline (None),recall,15,0.7048,0.8857,0.181,0.1914,10/5/0,0.004809,0.003285,True
+SMOTE-ENN,Baseline (None),f1_score,15,0.7812,0.8806,0.0995,0.1553,9/3/3,0.018603,0.031046,True
+SMOTE-ENN,Baseline (None),pr_auc,15,0.8447,0.8624,0.0177,0.0349,9/4/2,0.032993,0.077956,True
+Balanced Random Forest,Baseline (None),recall,15,0.7048,0.9048,0.2,0.1792,12/3/0,0.002064,0.000933,True
+Balanced Random Forest,Baseline (None),f1_score,15,0.7812,0.4631,-0.3181,0.1522,1/0/14,0.000803,2e-06,True
+Balanced Random Forest,Baseline (None),pr_auc,15,0.8447,0.8585,0.0138,0.0446,9/3/3,0.278707,0.266218,False
+Class-Weighted (Algorithm-level),Baseline (None),recall,15,0.7048,0.7048,-0.0,0.202,5/5/5,0.837525,1.0,False
+Class-Weighted (Algorithm-level),Baseline (None),f1_score,15,0.7812,0.7963,0.0152,0.1493,6/4/5,0.789574,0.709547,False
+Class-Weighted (Algorithm-level),Baseline (None),pr_auc,15,0.8447,0.862,0.0173,0.0382,9/4/2,0.050461,0.11326,False
+Threshold Moving (Nested Baseline),Baseline (None),recall,15,0.7048,0.8286,0.1238,0.1463,9/6/0,0.006606,0.006866,True
+Threshold Moving (Nested Baseline),Baseline (None),f1_score,15,0.7812,0.8312,0.0501,0.1282,8/3/4,0.238955,0.165861,False
+Threshold Moving (Nested Baseline),Baseline (None),pr_auc,15,0.8447,0.8447,0.0,0.0,0/15/0,1.0,1.0,False

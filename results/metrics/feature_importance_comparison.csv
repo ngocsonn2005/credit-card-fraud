@@ -1,0 +1,181 @@
+feature,resampler,resampler_display,importance,rank,spearman_vs_baseline
+scaled_Time,none,Baseline (None),0.008754,22,1.0
+V1,none,Baseline (None),0.009555,20,1.0
+V2,none,Baseline (None),0.016175,14,1.0
+V3,none,Baseline (None),0.032148,8,1.0
+V4,none,Baseline (None),0.034283,7,1.0
+V5,none,Baseline (None),0.017849,13,1.0
+V6,none,Baseline (None),0.006652,24,1.0
+V7,none,Baseline (None),0.021554,12,1.0
+V8,none,Baseline (None),0.013848,16,1.0
+V9,none,Baseline (None),0.030928,9,1.0
+V10,none,Baseline (None),0.106427,3,1.0
+V11,none,Baseline (None),0.028358,10,1.0
+V12,none,Baseline (None),0.128013,2,1.0
+V13,none,Baseline (None),0.009224,21,1.0
+V14,none,Baseline (None),0.097985,4,1.0
+V15,none,Baseline (None),0.013848,15,1.0
+V16,none,Baseline (None),0.086277,5,1.0
+V17,none,Baseline (None),0.195971,1,1.0
+V18,none,Baseline (None),0.035793,6,1.0
+V19,none,Baseline (None),0.006507,25,1.0
+V20,none,Baseline (None),0.006092,28,1.0
+V21,none,Baseline (None),0.011467,18,1.0
+V22,none,Baseline (None),0.0126,17,1.0
+V23,none,Baseline (None),0.006028,29,1.0
+V24,none,Baseline (None),0.006467,26,1.0
+V25,none,Baseline (None),0.007244,23,1.0
+V26,none,Baseline (None),0.02812,11,1.0
+V27,none,Baseline (None),0.010239,19,1.0
+V28,none,Baseline (None),0.00638,27,1.0
+scaled_Amount,none,Baseline (None),0.005213,30,1.0
+scaled_Time,rus,Random Undersampling,0.000942,30,0.7775
+V1,rus,Random Undersampling,0.001832,29,0.7775
+V2,rus,Random Undersampling,0.028492,10,0.7775
+V3,rus,Random Undersampling,0.059975,6,0.7775
+V4,rus,Random Undersampling,0.032433,8,0.7775
+V5,rus,Random Undersampling,0.023566,13,0.7775
+V6,rus,Random Undersampling,0.003777,24,0.7775
+V7,rus,Random Undersampling,0.026813,11,0.7775
+V8,rus,Random Undersampling,0.003526,27,0.7775
+V9,rus,Random Undersampling,0.030887,9,0.7775
+V10,rus,Random Undersampling,0.124506,3,0.7775
+V11,rus,Random Undersampling,0.058154,7,0.7775
+V12,rus,Random Undersampling,0.118663,4,0.7775
+V13,rus,Random Undersampling,0.002745,28,0.7775
+V14,rus,Random Undersampling,0.158754,1,0.7775
+V15,rus,Random Undersampling,0.003678,25,0.7775
+V16,rus,Random Undersampling,0.071087,5,0.7775
+V17,rus,Random Undersampling,0.14058,2,0.7775
+V18,rus,Random Undersampling,0.017434,14,0.7775
+V19,rus,Random Undersampling,0.006443,19,0.7775
+V20,rus,Random Undersampling,0.00358,26,0.7775
+V21,rus,Random Undersampling,0.00966,16,0.7775
+V22,rus,Random Undersampling,0.005187,21,0.7775
+V23,rus,Random Undersampling,0.006704,18,0.7775
+V24,rus,Random Undersampling,0.00541,20,0.7775
+V25,rus,Random Undersampling,0.003908,23,0.7775
+V26,rus,Random Undersampling,0.013114,15,0.7775
+V27,rus,Random Undersampling,0.024124,12,0.7775
+V28,rus,Random Undersampling,0.005128,22,0.7775
+scaled_Amount,rus,Random Undersampling,0.008897,17,0.7775
+scaled_Time,smote,SMOTE,0.001272,29,0.8585
+V1,smote,SMOTE,0.003913,19,0.8585
+V2,smote,SMOTE,0.017696,11,0.8585
+V3,smote,SMOTE,0.050134,6,0.8585
+V4,smote,SMOTE,0.040536,8,0.8585
+V5,smote,SMOTE,0.012223,15,0.8585
+V6,smote,SMOTE,0.001843,24,0.8585
+V7,smote,SMOTE,0.013527,13,0.8585
+V8,smote,SMOTE,0.004114,18,0.8585
+V9,smote,SMOTE,0.029107,9,0.8585
+V10,smote,SMOTE,0.175907,1,0.8585
+V11,smote,SMOTE,0.041915,7,0.8585
+V12,smote,SMOTE,0.124733,4,0.8585
+V13,smote,SMOTE,0.001495,28,0.8585
+V14,smote,SMOTE,0.14678,3,0.8585
+V15,smote,SMOTE,0.001772,26,0.8585
+V16,smote,SMOTE,0.082185,5,0.8585
+V17,smote,SMOTE,0.172529,2,0.8585
+V18,smote,SMOTE,0.02218,10,0.8585
+V19,smote,SMOTE,0.00311,20,0.8585
+V20,smote,SMOTE,0.003045,21,0.8585
+V21,smote,SMOTE,0.006316,16,0.8585
+V22,smote,SMOTE,0.002111,23,0.8585
+V23,smote,SMOTE,0.001557,27,0.8585
+V24,smote,SMOTE,0.001781,25,0.8585
+V25,smote,SMOTE,0.001197,30,0.8585
+V26,smote,SMOTE,0.017373,12,0.8585
+V27,smote,SMOTE,0.012458,14,0.8585
+V28,smote,SMOTE,0.00457,17,0.8585
+scaled_Amount,smote,SMOTE,0.002622,22,0.8585
+scaled_Time,borderline_smote,Borderline-SMOTE,0.000774,24,0.8265
+V1,borderline_smote,Borderline-SMOTE,0.000909,23,0.8265
+V2,borderline_smote,Borderline-SMOTE,0.025135,10,0.8265
+V3,borderline_smote,Borderline-SMOTE,0.033307,8,0.8265
+V4,borderline_smote,Borderline-SMOTE,0.065142,6,0.8265
+V5,borderline_smote,Borderline-SMOTE,0.015634,11,0.8265
+V6,borderline_smote,Borderline-SMOTE,0.000483,26,0.8265
+V7,borderline_smote,Borderline-SMOTE,0.013335,12,0.8265
+V8,borderline_smote,Borderline-SMOTE,0.002501,18,0.8265
+V9,borderline_smote,Borderline-SMOTE,0.076222,5,0.8265
+V10,borderline_smote,Borderline-SMOTE,0.202272,1,0.8265
+V11,borderline_smote,Borderline-SMOTE,0.026152,9,0.8265
+V12,borderline_smote,Borderline-SMOTE,0.147369,3,0.8265
+V13,borderline_smote,Borderline-SMOTE,0.001516,21,0.8265
+V14,borderline_smote,Borderline-SMOTE,0.173701,2,0.8265
+V15,borderline_smote,Borderline-SMOTE,0.000173,29,0.8265
+V16,borderline_smote,Borderline-SMOTE,0.043045,7,0.8265
+V17,borderline_smote,Borderline-SMOTE,0.134612,4,0.8265
+V18,borderline_smote,Borderline-SMOTE,0.008501,14,0.8265
+V19,borderline_smote,Borderline-SMOTE,0.000108,30,0.8265
+V20,borderline_smote,Borderline-SMOTE,0.003651,17,0.8265
+V21,borderline_smote,Borderline-SMOTE,0.004799,15,0.8265
+V22,borderline_smote,Borderline-SMOTE,0.003964,16,0.8265
+V23,borderline_smote,Borderline-SMOTE,0.002443,19,0.8265
+V24,borderline_smote,Borderline-SMOTE,0.001047,22,0.8265
+V25,borderline_smote,Borderline-SMOTE,0.000188,28,0.8265
+V26,borderline_smote,Borderline-SMOTE,0.001888,20,0.8265
+V27,borderline_smote,Borderline-SMOTE,0.010086,13,0.8265
+V28,borderline_smote,Borderline-SMOTE,0.000424,27,0.8265
+scaled_Amount,borderline_smote,Borderline-SMOTE,0.000617,25,0.8265
+scaled_Time,adasyn,ADASYN,0.003263,29,0.8216
+V1,adasyn,ADASYN,0.00807,19,0.8216
+V2,adasyn,ADASYN,0.018762,11,0.8216
+V3,adasyn,ADASYN,0.037844,9,0.8216
+V4,adasyn,ADASYN,0.09628,4,0.8216
+V5,adasyn,ADASYN,0.011985,15,0.8216
+V6,adasyn,ADASYN,0.003812,28,0.8216
+V7,adasyn,ADASYN,0.017392,13,0.8216
+V8,adasyn,ADASYN,0.011814,16,0.8216
+V9,adasyn,ADASYN,0.039499,8,0.8216
+V10,adasyn,ADASYN,0.162978,1,0.8216
+V11,adasyn,ADASYN,0.037171,10,0.8216
+V12,adasyn,ADASYN,0.084395,5,0.8216
+V13,adasyn,ADASYN,0.004786,24,0.8216
+V14,adasyn,ADASYN,0.150945,2,0.8216
+V15,adasyn,ADASYN,0.004559,25,0.8216
+V16,adasyn,ADASYN,0.066825,6,0.8216
+V17,adasyn,ADASYN,0.112115,3,0.8216
+V18,adasyn,ADASYN,0.011595,17,0.8216
+V19,adasyn,ADASYN,0.005414,23,0.8216
+V20,adasyn,ADASYN,0.008134,18,0.8216
+V21,adasyn,ADASYN,0.018404,12,0.8216
+V22,adasyn,ADASYN,0.005754,21,0.8216
+V23,adasyn,ADASYN,0.00399,27,0.8216
+V24,adasyn,ADASYN,0.004548,26,0.8216
+V25,adasyn,ADASYN,0.002117,30,0.8216
+V26,adasyn,ADASYN,0.041524,7,0.8216
+V27,adasyn,ADASYN,0.007226,20,0.8216
+V28,adasyn,ADASYN,0.013253,14,0.8216
+scaled_Amount,adasyn,ADASYN,0.005546,22,0.8216
+scaled_Time,smote_tomek,SMOTE-Tomek,0.001272,29,0.8585
+V1,smote_tomek,SMOTE-Tomek,0.003913,19,0.8585
+V2,smote_tomek,SMOTE-Tomek,0.017696,11,0.8585
+V3,smote_tomek,SMOTE-Tomek,0.050134,6,0.8585
+V4,smote_tomek,SMOTE-Tomek,0.040536,8,0.8585
+V5,smote_tomek,SMOTE-Tomek,0.012223,15,0.8585
+V6,smote_tomek,SMOTE-Tomek,0.001843,24,0.8585
+V7,smote_tomek,SMOTE-Tomek,0.013527,13,0.8585
+V8,smote_tomek,SMOTE-Tomek,0.004114,18,0.8585
+V9,smote_tomek,SMOTE-Tomek,0.029107,9,0.8585
+V10,smote_tomek,SMOTE-Tomek,0.175907,1,0.8585
+V11,smote_tomek,SMOTE-Tomek,0.041915,7,0.8585
+V12,smote_tomek,SMOTE-Tomek,0.124733,4,0.8585
+V13,smote_tomek,SMOTE-Tomek,0.001495,28,0.8585
+V14,smote_tomek,SMOTE-Tomek,0.14678,3,0.8585
+V15,smote_tomek,SMOTE-Tomek,0.001772,26,0.8585
+V16,smote_tomek,SMOTE-Tomek,0.082185,5,0.8585
+V17,smote_tomek,SMOTE-Tomek,0.172529,2,0.8585
+V18,smote_tomek,SMOTE-Tomek,0.02218,10,0.8585
+V19,smote_tomek,SMOTE-Tomek,0.00311,20,0.8585
+V20,smote_tomek,SMOTE-Tomek,0.003045,21,0.8585
+V21,smote_tomek,SMOTE-Tomek,0.006316,16,0.8585
+V22,smote_tomek,SMOTE-Tomek,0.002111,23,0.8585
+V23,smote_tomek,SMOTE-Tomek,0.001557,27,0.8585
+V24,smote_tomek,SMOTE-Tomek,0.001781,25,0.8585
+V25,smote_tomek,SMOTE-Tomek,0.001197,30,0.8585
+V26,smote_tomek,SMOTE-Tomek,0.017373,12,0.8585
+V27,smote_tomek,SMOTE-Tomek,0.012458,14,0.8585
+V28,smote_tomek,SMOTE-Tomek,0.00457,17,0.8585
+scaled_Amount,smote_tomek,SMOTE-Tomek,0.002622,22,0.8585

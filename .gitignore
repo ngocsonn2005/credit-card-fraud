@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+~$*.docx
+data/processed/*.parquet
+data/processed/*.meta.json
+PLAN_CON_LAI.md
+docs/*
+!docs/GIAI_THICH_KET_QUA_NOTEBOOK.md
+!docs/notebook_figures/

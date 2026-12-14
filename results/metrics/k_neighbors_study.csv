@@ -1,0 +1,10 @@
+resampler,resampler_display,classifier,k_neighbors,sampling_strategy,recall,f1_score,pr_auc,precision,roc_auc
+smote,SMOTE,random_forest,3,0.1,0.8857,0.8732,0.8026,0.8611,0.962
+borderline_smote,Borderline-SMOTE,random_forest,3,0.1,0.8571,0.8955,0.8035,0.9375,0.956
+adasyn,ADASYN,random_forest,3,0.1,0.8571,0.8696,0.8141,0.8824,0.9536
+smote,SMOTE,random_forest,5,0.1,0.8857,0.8857,0.8101,0.8857,0.9665
+borderline_smote,Borderline-SMOTE,random_forest,5,0.1,0.8571,0.8955,0.8053,0.9375,0.9699
+adasyn,ADASYN,random_forest,5,0.1,0.8571,0.8824,0.8209,0.9091,0.9676
+smote,SMOTE,random_forest,7,0.1,0.8857,0.8732,0.8119,0.8611,0.9771
+borderline_smote,Borderline-SMOTE,random_forest,7,0.1,0.8571,0.8955,0.8258,0.9375,0.9701
+adasyn,ADASYN,random_forest,7,0.1,0.8571,0.8571,0.8052,0.8571,0.9669

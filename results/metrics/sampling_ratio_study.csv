@@ -1,0 +1,34 @@
+resampler,resampler_display,classifier,sampling_ratio,ratio_label,recall,f1_score,pr_auc,precision,roc_auc,train_normal_after,train_fraud_after
+none,Baseline (None),random_forest,,N/A,0.7429,0.8125,0.7848,0.8966,0.9562,15972,28
+class_weight_balanced,Class-Weighted (Algorithm-level),random_forest,,N/A,0.7429,0.8254,0.8017,0.9286,0.9704,15972,28
+balanced_rf,Balanced Random Forest,random_forest,,N/A,0.8857,0.4627,0.8132,0.3131,0.9749,15972,28
+rus,Random Undersampling,random_forest,0.05,0.05 (~1:20),0.8857,0.775,0.8178,0.6889,0.9607,560,28
+smote,SMOTE,random_forest,0.05,0.05 (~1:20),0.8857,0.8732,0.8148,0.8611,0.9604,15972,798
+borderline_smote,Borderline-SMOTE,random_forest,0.05,0.05 (~1:20),0.8571,0.8824,0.817,0.9091,0.9704,15972,798
+adasyn,ADASYN,random_forest,0.05,0.05 (~1:20),0.8857,0.8986,0.8177,0.9118,0.9648,15972,800
+smote_tomek,SMOTE-Tomek,random_forest,0.05,0.05 (~1:20),0.8857,0.8732,0.8148,0.8611,0.9604,15972,798
+smote_enn,SMOTE-ENN,random_forest,0.05,0.05 (~1:20),0.8857,0.8732,0.8287,0.8611,0.9618,15961,798
+rus,Random Undersampling,random_forest,0.1,0.10 (~1:10),0.8857,0.7126,0.8123,0.5962,0.9711,280,28
+smote,SMOTE,random_forest,0.1,0.10 (~1:10),0.8857,0.8857,0.8101,0.8857,0.9665,15972,1597
+borderline_smote,Borderline-SMOTE,random_forest,0.1,0.10 (~1:10),0.8571,0.8955,0.8053,0.9375,0.9699,15972,1597
+adasyn,ADASYN,random_forest,0.1,0.10 (~1:10),0.8571,0.8824,0.8209,0.9091,0.9676,15972,1598
+smote_tomek,SMOTE-Tomek,random_forest,0.1,0.10 (~1:10),0.8857,0.8857,0.8101,0.8857,0.9665,15972,1597
+smote_enn,SMOTE-ENN,random_forest,0.1,0.10 (~1:10),0.8857,0.8732,0.8184,0.8611,0.9674,15961,1597
+rus,Random Undersampling,random_forest,0.25,0.25 (~1:4),0.8857,0.62,0.8235,0.4769,0.9876,112,28
+smote,SMOTE,random_forest,0.25,0.25 (~1:4),0.8857,0.8857,0.8073,0.8857,0.968,15972,3993
+borderline_smote,Borderline-SMOTE,random_forest,0.25,0.25 (~1:4),0.8286,0.8788,0.8111,0.9355,0.97,15972,3993
+adasyn,ADASYN,random_forest,0.25,0.25 (~1:4),0.8286,0.8657,0.8066,0.9062,0.9674,15972,3995
+smote_tomek,SMOTE-Tomek,random_forest,0.25,0.25 (~1:4),0.8857,0.8857,0.8073,0.8857,0.968,15972,3993
+smote_enn,SMOTE-ENN,random_forest,0.25,0.25 (~1:4),0.8857,0.8986,0.8162,0.9118,0.9665,15961,3993
+rus,Random Undersampling,random_forest,0.5,0.50 (~1:2),0.8857,0.4106,0.8097,0.2672,0.9725,56,28
+smote,SMOTE,random_forest,0.5,0.50 (~1:2),0.8286,0.8657,0.8022,0.9062,0.953,15972,7986
+borderline_smote,Borderline-SMOTE,random_forest,0.5,0.50 (~1:2),0.8,0.8615,0.8413,0.9333,0.9559,15972,7986
+adasyn,ADASYN,random_forest,0.5,0.50 (~1:2),0.7714,0.8308,0.7917,0.9,0.9538,15972,7986
+smote_tomek,SMOTE-Tomek,random_forest,0.5,0.50 (~1:2),0.8286,0.8657,0.8022,0.9062,0.953,15972,7986
+smote_enn,SMOTE-ENN,random_forest,0.5,0.50 (~1:2),0.8571,0.8696,0.8275,0.8824,0.967,15960,7986
+rus,Random Undersampling,random_forest,1.0,1:1 (auto),0.8857,0.2263,0.8008,0.1297,0.9707,28,28
+smote,SMOTE,random_forest,1.0,1:1 (auto),0.8286,0.8657,0.8002,0.9062,0.9688,15972,15972
+borderline_smote,Borderline-SMOTE,random_forest,1.0,1:1 (auto),0.7714,0.8438,0.8011,0.931,0.9558,15972,15972
+adasyn,ADASYN,random_forest,1.0,1:1 (auto),0.7143,0.7937,0.7688,0.8929,0.954,15972,15974
+smote_tomek,SMOTE-Tomek,random_forest,1.0,1:1 (auto),0.8286,0.8657,0.8002,0.9062,0.9688,15972,15972
+smote_enn,SMOTE-ENN,random_forest,1.0,1:1 (auto),0.8286,0.8529,0.8167,0.8788,0.9822,15960,15972
