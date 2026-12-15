@@ -1,8 +1,9 @@
 """Credit Card Fraud Detection Benchmark and Real-time Inference Engine.
 
-High-craft fintech monitoring workspace built with the blue-black-cornflower
-token system, Instrument Sans + DM Mono typography, sharp radius scale,
-and disciplined micro-interactions.
+High-craft fintech research & monitoring workbench built with a violet-free
+blue-black-cornflower token system, Be Vietnam Pro + JetBrains Mono typography,
+sharp fintech radius scale, @st.fragment responsiveness, and dark-integrated
+interactive Altair visualizations.
 """
 
 import json
@@ -29,7 +30,6 @@ from src.config import (
     CV_N_SPLITS,
     DATASET_SAMPLE_SIZE,
     DEFAULT_CLASSIFIER,
-    DEFAULT_SAMPLING_STRATEGY,
     FEATURE_IMPORTANCE_FILE,
     FIGURES_DIR,
     FN_ERROR_ANALYSIS_FILE,
@@ -42,7 +42,6 @@ from src.config import (
     RAW_DATA_FILE,
     RESAMPLER_DISPLAY_NAMES,
     SAMPLE_DATA_FILE,
-    SAMPLING_RATIOS,
     STAT_TEST_FILE,
     TARGET_COL,
     THRESHOLD_STUDY_FILE,
@@ -62,59 +61,85 @@ from src.preprocessor import FraudDataPreprocessor, prepare_train_test_split
 
 # Page setup
 st.set_page_config(
-    page_title="Fraud Risk Monitor — Giám sát gian lận thẻ",
+    page_title="Imbalance Lab — Phát hiện gian lận thẻ tín dụng",
     page_icon="◆",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Design System CSS (tasteskill: blue-black-cornflower + instrument + sharp)
+# Violet-free categorical palette for all Altair visualizations
+FINTECH_PALETTE = [
+    "#5ab9fc",  # Cornflower Blue
+    "#34d399",  # Emerald
+    "#fbbf24",  # Amber
+    "#f87171",  # Coral Red
+    "#22d3ee",  # Cyan
+    "#fb923c",  # Orange
+    "#94a3b8",  # Slate
+    "#60a5fa",  # Sky Blue
+    "#a3e635",  # Lime
+    "#f472b6",  # Rose
+]
+
+# Inline Monochrome SVG Icons (16x16 / 14x14, stroke=currentColor)
+ICON_SHIELD = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+ICON_ACTIVITY = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'
+ICON_LAYERS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'
+ICON_ALERT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+ICON_CHECK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+ICON_TARGET = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>'
+ICON_SLIDERS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>'
+ICON_DATABASE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
+
+# Vietnamese-native Fonts: Be Vietnam Pro + JetBrains Mono
 FONT_LINKS = """
 <meta name="google" content="notranslate">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 """
 
 CUSTOM_CSS = """
 <style>
 :root {
-    /* Dealt Palette: blue-black-cornflower */
-    --p-bg: #0a0d14;
-    --p-surface: #131824;
-    --p-elevated: #192030;
-    --p-ink: #e9edf3;
-    --p-ink-soft: #c5cedb;
-    --p-muted: #8891a1;
+    /* Dealt Fintech Palette: Blue-Black-Cornflower (Zero Violet) */
+    --p-bg: #080b12;
+    --p-surface: #101521;
+    --p-elevated: #171f31;
+    --p-ink: #eef2f7;
+    --p-ink-soft: #bcc7d6;
+    --p-muted: #8290a5;
     --p-accent: #5ab9fc;
-    --p-accent-ink: #0a0d14;
+    --p-accent-ink: #080b12;
     --p-accent-subtle: rgba(90, 185, 252, 0.12);
-    --p-accent-border: rgba(90, 185, 252, 0.30);
+    --p-accent-border: rgba(90, 185, 252, 0.34);
 
     /* Hairline Borders & Inner Top Highlight */
-    --line: rgba(233, 237, 243, 0.09);
-    --line-strong: rgba(233, 237, 243, 0.18);
-    --card-hi: rgba(255, 255, 255, 0.06);
+    --line: rgba(238, 242, 247, 0.085);
+    --line-strong: rgba(238, 242, 247, 0.17);
+    --card-hi: rgba(255, 255, 255, 0.055);
 
-    /* Semantic Status Colors (low saturation, high legibility) */
+    /* Semantic Status Colors */
     --color-fraud: #f87171;
     --color-fraud-bg: rgba(248, 113, 113, 0.11);
-    --color-fraud-border: rgba(248, 113, 113, 0.28);
+    --color-fraud-border: rgba(248, 113, 113, 0.30);
 
     --color-legit: #34d399;
     --color-legit-bg: rgba(52, 211, 153, 0.11);
-    --color-legit-border: rgba(52, 211, 153, 0.28);
+    --color-legit-border: rgba(52, 211, 153, 0.30);
 
     --color-warn: #fbbf24;
     --color-warn-bg: rgba(251, 191, 36, 0.11);
-    --color-warn-border: rgba(251, 191, 36, 0.28);
+    --color-warn-border: rgba(251, 191, 36, 0.30);
+
+    --color-cyan: #22d3ee;
 
     /* Typography */
-    --font-display: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-    --font-text: 'Instrument Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-text: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Sharp Radius Scale (fintech) */
+    /* Sharp Radius Scale (Fintech) */
     --r-sm: 4px;
     --r-md: 6px;
     --r-lg: 8px;
@@ -141,13 +166,36 @@ html, body, .stApp, [class*="css"] {
     font-variant-numeric: tabular-nums !important;
 }
 
-/* Hide Default Streamlit Chrome */
-#MainMenu, header[data-testid="stHeader"], footer {
-    visibility: hidden;
-    height: 0;
+/* Scrollbar Polish */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
 }
-.stDeployButton {
-    display: none;
+::-webkit-scrollbar-track {
+    background: var(--p-bg);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(238, 242, 247, 0.16);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(238, 242, 247, 0.28);
+}
+
+/* Preserve Header Collapse Control while hiding Streamlit Chrome */
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+#MainMenu, footer, .stDeployButton, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+    display: none !important;
+}
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="collapsedControl"] button {
+    background-color: var(--p-surface) !important;
+    color: var(--p-ink) !important;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: var(--r-sm) !important;
 }
 
 /* Main Container: 1280px max-width, balanced side padding */
@@ -159,22 +207,22 @@ html, body, .stApp, [class*="css"] {
     padding-right: 1.75rem !important;
 }
 
-/* Studio Top-Glow Backdrop on App Root */
+/* Studio Top-Glow Backdrop */
 .stApp::before {
     content: "";
     position: fixed;
     inset: 0 0 auto 0;
-    height: 360px;
+    height: 340px;
     pointer-events: none;
     z-index: 0;
-    background: radial-gradient(60% 100% at 18% 0%, rgba(90, 185, 252, 0.08), transparent 72%);
+    background: radial-gradient(58% 100% at 16% 0%, rgba(90, 185, 252, 0.085), transparent 72%);
 }
 
 /* Hero Entrance Animation (once on load) */
 @keyframes heroRise {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
     to {
         opacity: 1;
@@ -191,7 +239,7 @@ html, body, .stApp, [class*="css"] {
     align-items: center;
     height: 52px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .top-bar-left {
@@ -217,7 +265,7 @@ html, body, .stApp, [class*="css"] {
     width: 5px;
     height: 5px;
     border-radius: 1px;
-    background-color: rgba(233, 237, 243, 0.28);
+    background-color: rgba(238, 242, 247, 0.25);
 }
 
 .brand-mark i.on {
@@ -238,7 +286,7 @@ html, body, .stApp, [class*="css"] {
 }
 
 .system-env {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--p-muted);
     font-family: var(--font-mono);
 }
@@ -246,14 +294,14 @@ html, body, .stApp, [class*="css"] {
 .top-bar-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .status-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--p-ink-soft);
     background-color: var(--p-surface);
@@ -263,9 +311,11 @@ html, body, .stApp, [class*="css"] {
 }
 
 .status-dot {
+    display: inline-block;
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .status-dot--ready { background-color: var(--color-legit); }
@@ -286,31 +336,40 @@ html, body, .stApp, [class*="css"] {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
+    grid-template-columns: 1.5fr 1fr;
     gap: 24px;
     align-items: end;
-    padding-bottom: 22px;
-    margin-bottom: 18px;
+    padding-bottom: 18px;
+    margin-bottom: 14px;
     border-bottom: 1px solid var(--line);
-    animation: heroRise 700ms var(--m-ease-enter) both;
+    animation: heroRise 640ms var(--m-ease-enter) both;
+}
+
+.hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--p-accent);
+    margin-bottom: 6px;
 }
 
 .hero-h1 {
     font-family: var(--font-display) !important;
-    font-size: clamp(24px, 1.4vw + 18px, 32px) !important;
-    font-weight: 500 !important;
-    letter-spacing: -0.028em !important;
-    line-height: 1.15 !important;
+    font-size: clamp(22px, 1.3vw + 16px, 29px) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.2 !important;
     color: var(--p-ink) !important;
     margin: 0 0 8px 0 !important;
     padding: 0 !important;
 }
 
 .hero-lead {
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.55;
     color: var(--p-ink-soft);
-    max-width: 60ch;
+    max-width: 62ch;
     margin: 0;
 }
 
@@ -324,7 +383,7 @@ html, body, .stApp, [class*="css"] {
 }
 
 .hero-fact {
-    padding: 12px 16px;
+    padding: 12px 15px;
     border-right: 1px solid var(--line);
 }
 
@@ -345,50 +404,112 @@ html, body, .stApp, [class*="css"] {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--p-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* Sidebar Styling */
+.hero-fact-sub {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--p-accent);
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+/* Sidebar Command Rail */
 section[data-testid="stSidebar"] {
     background-color: var(--p-surface) !important;
     border-right: 1px solid var(--line) !important;
 }
 
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 1.25rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
+    padding-top: 1.1rem !important;
+    padding-left: 1.15rem !important;
+    padding-right: 1.15rem !important;
 }
 
 .sidebar-brand {
-    padding-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .sidebar-brand-title {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--p-ink);
     letter-spacing: -0.01em;
 }
 
-.sidebar-brand-sub {
-    font-size: 12px;
-    color: var(--p-muted);
+.sidebar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: var(--font-mono);
-    margin-top: 3px;
+    font-size: 11px;
+    color: var(--p-accent);
+    background-color: var(--p-accent-subtle);
+    border: 1px solid var(--p-accent-border);
+    border-radius: var(--r-sm);
+    padding: 3px 8px;
+    margin-top: 7px;
+}
+
+.sidebar-champion {
+    background-color: var(--p-elevated);
+    border: 1px solid var(--line-strong);
+    border-left: 3px solid var(--p-accent);
+    border-radius: var(--r-md);
+    box-shadow: inset 0 1px 0 var(--card-hi);
+    padding: 12px 13px;
+    margin-bottom: 16px;
+}
+
+.sidebar-champion-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--p-muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+}
+
+.sidebar-champion-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--p-ink);
+    line-height: 1.3;
+    margin-bottom: 9px;
+}
+
+.sidebar-champion-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+}
+
+.scm-label {
+    font-size: 11px;
+    color: var(--p-muted);
+}
+
+.scm-val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--p-ink);
+    margin-top: 1px;
 }
 
 .sidebar-label {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--p-muted);
-    margin-top: 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--p-ink-soft);
+    margin-top: 16px;
     margin-bottom: 6px;
 }
 
@@ -396,7 +517,7 @@ section[data-testid="stSidebar"] .block-container {
     width: 100%;
     border-collapse: collapse;
     font-size: 13px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     border: none !important;
 }
 
@@ -429,14 +550,155 @@ section[data-testid="stSidebar"] .block-container {
     font-size: 12.5px;
 }
 
-/* Underline Tabs (no pill containers) */
+.kv-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Panel Card & Editorial Figure Stage */
+.panel-card {
+    background-color: var(--p-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 1px 0 var(--card-hi);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+
+.figure-stage-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--p-elevated);
+    border: 1px solid var(--line-strong);
+    border-bottom: none;
+    border-radius: var(--r-md) var(--r-md) 0 0;
+    padding: 8px 13px;
+}
+
+.figure-stage-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-ink);
+}
+
+.figure-stage-meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--p-muted);
+}
+
+.figure-stage {
+    background-color: #f4f6f9;
+    border: 1px solid var(--line-strong);
+    border-radius: 0 0 var(--r-md) var(--r-md);
+    padding: 10px;
+    margin-bottom: 14px;
+}
+
+.figure-stage--solo {
+    border-radius: var(--r-md);
+}
+
+/* Insight Callouts */
+.insight-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: var(--p-surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--p-accent);
+    border-radius: var(--r-md);
+    box-shadow: inset 0 1px 0 var(--card-hi);
+    padding: 12px 15px;
+    margin-bottom: 18px;
+}
+
+.insight-callout--info {
+    border-left-color: var(--p-accent);
+    background-color: rgba(90, 185, 252, 0.055);
+}
+
+.insight-callout--warn {
+    border-left-color: var(--color-warn);
+    background-color: rgba(251, 191, 36, 0.055);
+}
+
+.insight-callout--accent {
+    border-left-color: var(--color-legit);
+    background-color: rgba(52, 211, 153, 0.055);
+}
+
+.insight-callout-icon {
+    color: var(--p-accent);
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.insight-callout--warn .insight-callout-icon { color: var(--color-warn); }
+.insight-callout--accent .insight-callout-icon { color: var(--color-legit); }
+
+.insight-callout-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--p-ink);
+    margin-bottom: 3px;
+}
+
+.insight-callout-body {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--p-ink-soft);
+}
+
+/* Delta Badges */
+.delta-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: var(--r-sm);
+    margin-left: 4px;
+}
+
+.delta-badge--pos {
+    background-color: var(--color-legit-bg);
+    color: var(--color-legit);
+    border: 1px solid var(--color-legit-border);
+}
+
+.delta-badge--neg {
+    background-color: var(--color-fraud-bg);
+    color: var(--color-fraud);
+    border: 1px solid var(--color-fraud-border);
+}
+
+.delta-badge--neutral {
+    background-color: var(--p-elevated);
+    color: var(--p-ink-soft);
+    border: 1px solid var(--line-strong);
+}
+
+/* Control Bar */
+.control-bar {
+    background-color: var(--p-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 10px 14px 4px 14px;
+    margin-bottom: 12px;
+}
+
+/* Underline Sub-Tabs (st.tabs) */
 .stTabs [data-baseweb="tab-list"] {
     background: transparent !important;
     border-bottom: 1px solid var(--line) !important;
-    gap: 28px !important;
+    gap: 24px !important;
     padding: 0 !important;
     border-radius: 0 !important;
-    margin-bottom: 22px !important;
+    margin-bottom: 18px !important;
 }
 
 .stTabs [data-baseweb="tab"] {
@@ -445,9 +707,9 @@ section[data-testid="stSidebar"] .block-container {
     border-bottom: 2px solid transparent !important;
     color: var(--p-muted) !important;
     font-family: var(--font-text) !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 500 !important;
-    padding: 10px 0 !important;
+    padding: 9px 2px !important;
     border-radius: 0 !important;
     transition: color var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease) !important;
 }
@@ -462,10 +724,10 @@ section[data-testid="stSidebar"] .block-container {
     font-weight: 600 !important;
 }
 
-/* Stateful Underline Navigation Bar (persists active tab across reruns) */
+/* Stateful Top Underline Navigation Bar */
 .st-key-main_nav_tab [data-testid="stRadio"] > div {
     flex-direction: row !important;
-    gap: 28px !important;
+    gap: 26px !important;
     border-bottom: 1px solid var(--line) !important;
     margin-bottom: 20px !important;
     padding-bottom: 0 !important;
@@ -489,7 +751,7 @@ section[data-testid="stSidebar"] .block-container {
 
 .st-key-main_nav_tab [data-testid="stRadio"] label p {
     font-family: var(--font-text) !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 500 !important;
     color: var(--p-muted) !important;
     margin: 0 !important;
@@ -508,13 +770,77 @@ section[data-testid="stSidebar"] .block-container {
     font-weight: 600 !important;
 }
 
-/* Section Headers (sentence case, crisp measure) */
+/* Segmented Control Pill Radios (inf_submode, eda_filter_choice, batch_filter_status) */
+.st-key-inf_submode [data-testid="stRadio"] > div,
+.st-key-eda_filter_choice [data-testid="stRadio"] > div,
+.st-key-batch_filter_status [data-testid="stRadio"] > div {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    background-color: var(--p-surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-md) !important;
+    padding: 4px !important;
+    margin-bottom: 12px !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label,
+.st-key-eda_filter_choice [data-testid="stRadio"] label,
+.st-key-batch_filter_status [data-testid="stRadio"] label {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: var(--r-sm) !important;
+    padding: 6px 13px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transition: background-color var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease) !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label > div:first-child,
+.st-key-eda_filter_choice [data-testid="stRadio"] label > div:first-child,
+.st-key-batch_filter_status [data-testid="stRadio"] label > div:first-child {
+    display: none !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label p,
+.st-key-eda_filter_choice [data-testid="stRadio"] label p,
+.st-key-batch_filter_status [data-testid="stRadio"] label p {
+    font-family: var(--font-text) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--p-muted) !important;
+    margin: 0 !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label:hover p,
+.st-key-eda_filter_choice [data-testid="stRadio"] label:hover p,
+.st-key-batch_filter_status [data-testid="stRadio"] label:hover p {
+    color: var(--p-ink) !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label:has(input:checked),
+.st-key-eda_filter_choice [data-testid="stRadio"] label:has(input:checked),
+.st-key-batch_filter_status [data-testid="stRadio"] label:has(input:checked) {
+    background-color: var(--p-elevated) !important;
+    border-color: var(--p-accent-border) !important;
+}
+
+.st-key-inf_submode [data-testid="stRadio"] label:has(input:checked) p,
+.st-key-eda_filter_choice [data-testid="stRadio"] label:has(input:checked) p,
+.st-key-batch_filter_status [data-testid="stRadio"] label:has(input:checked) p {
+    color: var(--p-ink) !important;
+    font-weight: 600 !important;
+}
+
+/* Section Headers */
 .section-meta {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .section-label {
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: 12px;
     font-weight: 500;
     color: var(--p-accent);
     margin-bottom: 4px;
@@ -523,7 +849,7 @@ section[data-testid="stSidebar"] .block-container {
 .section-title {
     font-family: var(--font-display) !important;
     font-size: 20px !important;
-    font-weight: 500 !important;
+    font-weight: 600 !important;
     letter-spacing: -0.02em !important;
     color: var(--p-ink) !important;
     margin: 0 !important;
@@ -535,12 +861,12 @@ section[data-testid="stSidebar"] .block-container {
     font-size: 14px;
     line-height: 1.55;
     color: var(--p-ink-soft);
-    max-width: 62ch;
+    max-width: 66ch;
     margin-top: 4px;
     margin-bottom: 0;
 }
 
-/* Horizontal KPI Strip (hairline dividers, top inner highlight) */
+/* Horizontal KPI Strip */
 .kpi-strip {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -548,12 +874,12 @@ section[data-testid="stSidebar"] .block-container {
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: inset 0 1px 0 var(--card-hi);
-    margin-bottom: 22px;
+    margin-bottom: 18px;
     overflow: hidden;
 }
 
 .kpi-item {
-    padding: 16px 18px;
+    padding: 15px 17px;
     border-right: 1px solid var(--line);
     transition: background-color var(--m-out) var(--m-ease);
 }
@@ -566,16 +892,32 @@ section[data-testid="stSidebar"] .block-container {
     border-right: none;
 }
 
+.kpi-item--alert {
+    background-color: rgba(248, 113, 113, 0.045);
+}
+
 .kpi-label {
-    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--p-muted);
     margin-bottom: 6px;
 }
 
+.kpi-label svg {
+    color: var(--p-accent);
+    flex-shrink: 0;
+}
+
+.kpi-item--alert .kpi-label svg {
+    color: var(--color-fraud);
+}
+
 .kpi-value {
-    font-size: 24px;
-    font-weight: 500;
+    font-size: 23px;
+    font-weight: 600;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--p-ink);
@@ -584,16 +926,21 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 .kpi-sub {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--p-muted);
     margin-top: 5px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
 }
 
-/* Chart / Section Headers (clean inline rule, no nested double-boxes) */
+/* Chart / Section Headers */
 .chart-header {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 12px;
     padding-bottom: 8px;
     margin-bottom: 10px;
     border-bottom: 1px solid var(--line);
@@ -601,27 +948,28 @@ section[data-testid="stSidebar"] .block-container {
 
 .chart-title {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--p-ink);
 }
 
 .chart-caption {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--p-muted);
+    text-align: right;
 }
 
-/* Pipeline Diagram Card (diagrams.md: technical nodes + animated pulse) */
+/* Pipeline Diagram Card (technical nodes + animated pulse) */
 .dg-card {
     position: relative;
     background-color: var(--p-surface);
     background-image:
-        radial-gradient(circle at 1px 1px, rgba(233, 237, 243, 0.08) 1px, transparent 0);
+        radial-gradient(circle at 1px 1px, rgba(238, 242, 247, 0.07) 1px, transparent 0);
     background-size: 20px 20px;
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: inset 0 1px 0 var(--card-hi);
-    padding: 18px 20px;
-    margin-bottom: 22px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
     overflow: hidden;
 }
 
@@ -629,12 +977,13 @@ section[data-testid="stSidebar"] .block-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    gap: 12px;
+    margin-bottom: 13px;
 }
 
 .dg-card-title {
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--p-ink);
 }
 
@@ -646,7 +995,7 @@ section[data-testid="stSidebar"] .block-container {
 
 .dg-flow {
     display: grid;
-    grid-template-columns: 1fr 44px 1fr 44px 1fr 44px 1fr;
+    grid-template-columns: 1fr 40px 1fr 40px 1fr 40px 1fr;
     align-items: center;
     gap: 0;
 }
@@ -655,24 +1004,56 @@ section[data-testid="stSidebar"] .block-container {
     background-color: var(--p-bg);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
-    padding: 13px 15px;
+    padding: 12px 14px;
     transition: border-color var(--m-out) var(--m-ease), transform var(--m-out) var(--m-ease);
 }
 
 .dg-node:hover {
-    border-color: rgba(233, 237, 243, 0.30);
+    border-color: rgba(238, 242, 247, 0.30);
     transform: translateY(-2px);
 }
 
 .dg-node--accent {
     border-color: var(--p-accent-border);
+    background-color: rgba(90, 185, 252, 0.05);
+}
+
+.dg-node-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.dg-step-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--p-muted);
+    background-color: var(--p-surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.dg-node--accent .dg-step-tag {
+    color: var(--p-accent);
+    border-color: var(--p-accent-border);
+}
+
+.dg-node-icon {
+    color: var(--p-muted);
+}
+
+.dg-node--accent .dg-node-icon {
+    color: var(--p-accent);
 }
 
 .dg-node-title {
     font-size: 13.5px;
     font-weight: 600;
     color: var(--p-ink);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 
 .dg-node--accent .dg-node-title {
@@ -681,7 +1062,7 @@ section[data-testid="stSidebar"] .block-container {
 
 .dg-node-meta {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--p-muted);
     white-space: nowrap;
     overflow: hidden;
@@ -727,13 +1108,13 @@ section[data-testid="stSidebar"] .block-container {
     }
 }
 
-/* Verdict Panel (2-level card: card > content, sharp edges) */
+/* Verdict Panel */
 .verdict-panel {
     background-color: var(--p-surface);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: inset 0 1px 0 var(--card-hi);
-    padding: 20px 22px;
+    padding: 18px 20px;
     transition: border-color var(--m-out) var(--m-ease);
 }
 
@@ -742,15 +1123,15 @@ section[data-testid="stSidebar"] .block-container {
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 14px;
-    margin-bottom: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .badge-status {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: var(--r-sm);
@@ -775,14 +1156,14 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 .verdict-prob-label {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--p-muted);
 }
 
 .verdict-prob-value {
-    font-size: 38px;
-    font-weight: 500;
+    font-size: 36px;
+    font-weight: 600;
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.025em;
@@ -794,9 +1175,9 @@ section[data-testid="stSidebar"] .block-container {
 /* Custom Threshold-Marked Risk Meter */
 .risk-meter-wrap {
     position: relative;
-    height: 10px;
+    height: 11px;
     background-color: var(--p-bg);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: var(--r-sm);
     margin-bottom: 16px;
     overflow: visible;
@@ -821,7 +1202,7 @@ section[data-testid="stSidebar"] .block-container {
     display: flex;
     justify-content: space-between;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--p-muted);
     margin-top: -10px;
     margin-bottom: 14px;
@@ -829,9 +1210,9 @@ section[data-testid="stSidebar"] .block-container {
 
 .verdict-directive {
     border-top: 1px solid var(--line);
-    padding-top: 14px;
+    padding-top: 12px;
     margin-top: 10px;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--p-ink-soft);
     line-height: 1.55;
 }
@@ -845,7 +1226,7 @@ section[data-testid="stSidebar"] .block-container {
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: inset 0 1px 0 var(--card-hi);
-    padding: 16px;
+    padding: 15px;
 }
 
 .cm-axis-head {
@@ -856,7 +1237,7 @@ section[data-testid="stSidebar"] .block-container {
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 6px;
+    padding: 4px;
 }
 
 .cm-axis-row {
@@ -866,12 +1247,13 @@ section[data-testid="stSidebar"] .block-container {
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    text-align: right;
     padding-right: 8px;
 }
 
 .cm-cell {
     border-radius: var(--r-sm);
-    padding: 16px 12px;
+    padding: 14px 10px;
     border: 1px solid var(--line);
     display: flex;
     flex-direction: column;
@@ -887,12 +1269,17 @@ section[data-testid="stSidebar"] .block-container {
 
 .cm-cell--good {
     background-color: rgba(52, 211, 153, 0.09);
-    border-color: rgba(52, 211, 153, 0.22);
+    border-color: rgba(52, 211, 153, 0.24);
 }
 
 .cm-cell--bad {
     background-color: rgba(248, 113, 113, 0.09);
-    border-color: rgba(248, 113, 113, 0.22);
+    border-color: rgba(248, 113, 113, 0.24);
+}
+
+.cm-cell--warn {
+    background-color: rgba(251, 191, 36, 0.08);
+    border-color: rgba(251, 191, 36, 0.24);
 }
 
 .cm-cell--neutral {
@@ -902,28 +1289,79 @@ section[data-testid="stSidebar"] .block-container {
 .cm-val {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 22px;
-    font-weight: 500;
+    font-size: 21px;
+    font-weight: 600;
     color: var(--p-ink);
 }
 
-.cm-tag {
-    font-size: 12px;
-    color: var(--p-muted);
-    margin-top: 4px;
+.cm-rate {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--p-ink-soft);
+    margin-top: 2px;
 }
 
-/* Native Streamlit Widget Overrides (motion.md step & press) */
+.cm-tag {
+    font-size: 11.5px;
+    color: var(--p-muted);
+    margin-top: 3px;
+}
+
+.cm-mini-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.cm-mini-item {
+    background-color: var(--p-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 10px;
+}
+
+.cm-mini-label {
+    font-size: 11px;
+    color: var(--p-muted);
+}
+
+.cm-mini-val {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--p-ink);
+    margin-top: 2px;
+}
+
+/* Altair Tooltip Dark Polish */
+#vg-tooltip-element {
+    background-color: #101521 !important;
+    color: #eef2f7 !important;
+    border: 1px solid rgba(238, 242, 247, 0.18) !important;
+    border-radius: 6px !important;
+    font-family: var(--font-text) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+#vg-tooltip-element table td.key {
+    color: #8290a5 !important;
+}
+#vg-tooltip-element table td.value {
+    color: #eef2f7 !important;
+    font-family: var(--font-mono) !important;
+}
+
+/* Native Streamlit Widget Overrides */
 .stButton > button, .stDownloadButton > button {
     background-color: var(--p-surface) !important;
     color: var(--p-ink) !important;
     border: 1px solid var(--line-strong) !important;
     border-radius: var(--r-btn) !important;
     font-family: var(--font-text) !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 500 !important;
     min-height: 40px !important;
-    padding: 8px 16px !important;
+    padding: 8px 14px !important;
     transition: background-color var(--m-out) var(--m-ease),
                 border-color var(--m-out) var(--m-ease),
                 transform var(--m-press) var(--m-ease) !important;
@@ -931,7 +1369,7 @@ section[data-testid="stSidebar"] .block-container {
 
 .stButton > button:hover, .stDownloadButton > button:hover {
     background-color: var(--p-elevated) !important;
-    border-color: rgba(233, 237, 243, 0.30) !important;
+    border-color: rgba(238, 242, 247, 0.30) !important;
     transform: translateY(-1px);
 }
 
@@ -953,8 +1391,8 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 .stButton > button[kind="primary"]:hover {
-    background-color: #79c7fd !important;
-    border-color: #79c7fd !important;
+    background-color: #7cc8fd !important;
+    border-color: #7cc8fd !important;
 }
 
 .stNumberInput input, .stTextInput input, .stSelectbox [data-baseweb="select"] > div {
@@ -963,7 +1401,7 @@ section[data-testid="stSidebar"] .block-container {
     border-radius: var(--r-sm) !important;
     color: var(--p-ink) !important;
     font-family: var(--font-mono) !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-variant-numeric: tabular-nums !important;
     transition: border-color var(--m-out) var(--m-ease) !important;
 }
@@ -973,7 +1411,29 @@ section[data-testid="stSidebar"] .block-container {
     box-shadow: 0 0 0 2px var(--p-accent-subtle) !important;
 }
 
-/* File Uploader Minimalist Zone */
+/* DataFrame, Expander, Slider, Checkbox, CodeBlock */
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-md) !important;
+    overflow: hidden !important;
+}
+
+[data-testid="stExpander"] {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-md) !important;
+    background-color: var(--p-surface) !important;
+}
+
+[data-testid="stCodeBlock"] {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--r-md) !important;
+}
+
+[data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
+    background-color: var(--p-accent) !important;
+    border: 2px solid var(--p-ink) !important;
+}
+
 [data-testid="stFileUploader"] {
     border: 1px dashed var(--line-strong) !important;
     border-radius: var(--r-md) !important;
@@ -981,14 +1441,7 @@ section[data-testid="stSidebar"] .block-container {
     background-color: var(--p-surface) !important;
 }
 
-/* Expander */
-[data-testid="stExpander"] {
-    border: 1px solid var(--line) !important;
-    border-radius: var(--r-md) !important;
-    background-color: var(--p-surface) !important;
-}
-
-/* Responsive Breakpoints (1024, 768, 390) */
+/* Responsive Breakpoints */
 @media (max-width: 960px) {
     .hero-strip {
         grid-template-columns: 1fr;
@@ -1003,7 +1456,7 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 @media (max-width: 639px) {
-    .hero-facts, .kpi-strip {
+    .hero-facts, .kpi-strip, .cm-mini-strip {
         grid-template-columns: 1fr !important;
     }
     .hero-fact {
@@ -1015,7 +1468,7 @@ section[data-testid="stSidebar"] .block-container {
     }
 }
 
-/* Reduced Motion Respect (motion.md) */
+/* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
     .hero-strip, .dg-conn::after {
         animation: none !important;
@@ -1037,29 +1490,89 @@ def render_html(markup: str) -> None:
     st.markdown(compact, unsafe_allow_html=True)
 
 
+def render_section_meta(label: str, title: str, desc: str) -> None:
+    """Render standardized section eyebrow, title, and description."""
+    render_html(
+        f"""
+        <div class="section-meta">
+            <div class="section-label">{label}</div>
+            <h2 class="section-title">{title}</h2>
+            <p class="section-desc">{desc}</p>
+        </div>
+        """
+    )
+
+
+def render_chart_header(title: str, caption: str = "", margin_top: int = 0) -> None:
+    """Render inline chart header with hairline bottom divider."""
+    style_attr = f' style="margin-top: {margin_top}px;"' if margin_top else ""
+    render_html(
+        f"""
+        <div class="chart-header"{style_attr}>
+            <span class="chart-title">{title}</span>
+            <span class="chart-caption">{caption}</span>
+        </div>
+        """
+    )
+
+
+def render_callout(title: str, body: str, variant: str = "info", icon_svg: str = ICON_ACTIVITY) -> None:
+    """Render sleek fintech callout banner with 3px left accent bar."""
+    render_html(
+        f"""
+        <div class="insight-callout insight-callout--{variant}">
+            <div class="insight-callout-icon">{icon_svg}</div>
+            <div>
+                <div class="insight-callout-title">{title}</div>
+                <div class="insight-callout-body">{body}</div>
+            </div>
+        </div>
+        """
+    )
+
+
+def render_figure_stage(img_path: Path, title: str, caption: str = "") -> None:
+    """Render high-DPI thesis PNG inside an editorial framed preview stage."""
+    if not img_path.exists():
+        render_callout("Chưa có hình ảnh tĩnh", f"Không tìm thấy tệp `{img_path.name}`.", variant="warn", icon_svg=ICON_ALERT)
+        return
+    render_html(
+        f"""
+        <div class="figure-stage-bar">
+            <span class="figure-stage-title">{title}</span>
+            <span class="figure-stage-meta">{caption}</span>
+        </div>
+        """
+    )
+    st.markdown('<div class="figure-stage">', unsafe_allow_html=True)
+    st.image(str(img_path), use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
 def style_altair(chart: alt.Chart, height: int = 230) -> alt.Chart:
-    """Apply consistent blue-black-cornflower styling to Altair charts."""
+    """Apply consistent blue-black-cornflower styling to Altair charts (call AFTER layering)."""
     return (
         chart.properties(height=height)
         .configure(background="transparent")
         .configure_axis(
-            gridColor="rgba(233, 237, 243, 0.06)",
-            labelColor="#8891a1",
-            titleColor="#c5cedb",
-            labelFont="Instrument Sans, sans-serif",
-            titleFont="Instrument Sans, sans-serif",
+            gridColor="rgba(238, 242, 247, 0.06)",
+            labelColor="#8290a5",
+            titleColor="#bcc7d6",
+            labelFont="Be Vietnam Pro, sans-serif",
+            titleFont="Be Vietnam Pro, sans-serif",
             labelFontSize=12,
             titleFontSize=12,
-            domainColor="rgba(233, 237, 243, 0.14)",
-            tickColor="rgba(233, 237, 243, 0.14)",
+            domainColor="rgba(238, 242, 247, 0.14)",
+            tickColor="rgba(238, 242, 247, 0.14)",
         )
         .configure_legend(
-            labelColor="#c5cedb",
-            titleColor="#8891a1",
-            labelFont="Instrument Sans, sans-serif",
-            titleFont="Instrument Sans, sans-serif",
+            labelColor="#bcc7d6",
+            titleColor="#8290a5",
+            labelFont="Be Vietnam Pro, sans-serif",
+            titleFont="Be Vietnam Pro, sans-serif",
             labelFontSize=12,
             titleFontSize=12,
+            orient="top",
         )
         .configure_view(strokeWidth=0)
     )
@@ -1106,7 +1619,6 @@ def load_artifacts():
     if BEST_MODEL_FILE.exists():
         try:
             model = joblib.load(BEST_MODEL_FILE)
-            # Avoid multi-thread dispatch overhead during single-row/small-batch UI inference
             clf = model.named_steps.get("classifier") if hasattr(model, "named_steps") else model
             if clf is not None and hasattr(clf, "n_jobs"):
                 clf.n_jobs = 1
@@ -1133,7 +1645,7 @@ def _get_best_model_summary_cached(path_str: str, mtime: float):
 
 
 def get_best_model_summary():
-    """Read benchmark summary CSV if available and return (df, best_row) aligned with run_benchmark scoring."""
+    """Read benchmark summary CSV if available and return (df, best_row)."""
     if not METRICS_SUMMARY_FILE.exists():
         return None, None
     try:
@@ -1196,7 +1708,8 @@ def render_header(model_ready: bool, best_row, n_total: int, fraud_pct: float):
     """Render minimal top bar and compact workspace hero strip."""
     status_dot_cls = "status-dot--ready" if model_ready else "status-dot--warn"
     status_text = "Mô hình sẵn sàng" if model_ready else "Chưa nạp mô hình"
-    champion_name = str(best_row["model"]) if best_row is not None else "Chưa huấn luyện"
+    champion_name = str(best_row.get("resampler_display", best_row["model"])) if best_row is not None else "Chưa huấn luyện"
+    best_pr_sub = f"PR-AUC {best_row['pr_auc']:.4f} · F1 {best_row['f1_score']:.4f}" if best_row is not None else "Chưa có benchmark"
     imbalance_str = f"{fraud_pct:.3f}%"
 
     render_html(
@@ -1206,35 +1719,39 @@ def render_header(model_ready: bool, best_row, n_total: int, fraud_pct: float):
                 <span class="brand-mark" aria-hidden="true"><i class="on"></i><i></i><i></i><i class="on"></i></span>
                 <span class="system-title">Imbalance Lab</span>
                 <span class="system-divider">/</span>
-                <span class="system-env">Xử lý mất cân bằng dữ liệu · Credit Card Fraud</span>
+                <span class="system-env">Credit Card Fraud · Imbalanced-learn</span>
             </div>
             <div class="top-bar-right">
                 <div class="status-pill">
                     <span class="status-dot {status_dot_cls}"></span>
                     <span>{status_text}</span>
                 </div>
-                <span class="version-tag">v2.0 · Imbalanced-learn</span>
+                <span class="version-tag">v2.1 · Imbalanced-learn</span>
             </div>
         </div>
         <div class="hero-strip">
             <div>
-                <h1 class="hero-h1">Nghiên cứu so sánh các phương pháp xử lý mất cân bằng dữ liệu trong phát hiện gian lận thẻ tín dụng</h1>
+                <div class="hero-eyebrow">IMBALANCED-LEARN RESEARCH WORKBENCH · REPEATED STRATIFIED CV</div>
+                <h1 class="hero-h1">Phát hiện gian lận thẻ tín dụng trên dữ liệu mất cân bằng</h1>
                 <p class="hero-lead">
-                    Khảo sát 20,000 giao dịch thực tế (mlg-ulb/creditcardfraud, tỷ lệ 1 : 570), cố định mô hình phân loại và đối chiếu chuyên sâu Random Undersampling, SMOTE, ADASYN, SMOTE-Tomek theo Recall, F1-score và PR-AUC.
+                    Khảo sát {n_total:,} giao dịch thực tế (mlg-ulb/creditcardfraud, tỷ lệ 1 : 570), cố định Random Forest và đối chiếu Random Undersampling, SMOTE, ADASYN, SMOTE-Tomek theo Recall, F1-score và PR-AUC.
                 </p>
             </div>
             <div class="hero-facts">
                 <div class="hero-fact">
                     <div class="hero-fact-label">Số bản ghi</div>
                     <div class="hero-fact-val">{n_total:,}</div>
+                    <div class="hero-fact-sub">Stratified Sample</div>
                 </div>
                 <div class="hero-fact">
                     <div class="hero-fact-label">Tỷ lệ gian lận</div>
                     <div class="hero-fact-val" style="color: var(--color-fraud);">{imbalance_str}</div>
+                    <div class="hero-fact-sub">Lệch lớp 1 : 570</div>
                 </div>
                 <div class="hero-fact">
                     <div class="hero-fact-label">Phương pháp dẫn đầu</div>
                     <div class="hero-fact-val" title="{champion_name}">{champion_name}</div>
+                    <div class="hero-fact-sub">{best_pr_sub}</div>
                 </div>
             </div>
         </div>
@@ -1243,97 +1760,120 @@ def render_header(model_ready: bool, best_row, n_total: int, fraud_pct: float):
 
 
 def render_sidebar(df: pd.DataFrame, model_ready: bool, best_row):
-    """Render sidebar with live dataset & imbalance-handling specifications."""
+    """Render sidebar command rail with champion status card and specifications."""
     n_total = len(df)
     n_fraud = int(df[TARGET_COL].sum())
     fraud_pct = (n_fraud / max(n_total, 1)) * 100.0
     has_data = RAW_DATA_FILE.exists()
     has_metrics = METRICS_SUMMARY_FILE.exists()
     has_ratio_study = RATIO_STUDY_FILE.exists()
+
+    rec_th = get_recommended_threshold()
+    champ_name = str(best_row.get("resampler_display", best_row["model"])) if best_row is not None else "Chưa huấn luyện"
     best_pr_auc = f"{best_row['pr_auc']:.4f}" if best_row is not None else "—"
+    best_f1 = f"{best_row['f1_score']:.4f}" if best_row is not None else "—"
     eval_mode_label = (
-        f"{CV_N_SPLITS}x{CV_N_REPEATS} Repeated Stratified CV"
+        f"{CV_N_SPLITS}x{CV_N_REPEATS} Stratified CV"
         if best_row is not None and str(best_row.get("eval_mode", "cv")) == "cv"
         else "Hold-out 80/20"
     )
 
+    def _status_badge(ok: bool, ok_text: str, miss_text: str) -> str:
+        dot = "status-dot--ready" if ok else "status-dot--warn"
+        txt = ok_text if ok else miss_text
+        return f'<span class="kv-status"><span class="status-dot {dot}"></span>{txt}</span>'
+
     with st.sidebar:
-        st.markdown(
-            """
+        render_html(
+            f"""
             <div class="sidebar-brand">
                 <div class="sidebar-brand-title">Imbalanced-Learn Bench</div>
-                <div class="sidebar-brand-sub">In-Fold Resampling · No Leakage</div>
+                <div class="sidebar-pill">{ICON_SHIELD}<span>In-Fold Resampling · Zero Leakage</span></div>
             </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown('<div class="sidebar-label">Đặc trưng mất cân bằng</div>', unsafe_allow_html=True)
-        st.markdown(
-            f"""
+            <div class="sidebar-champion">
+                <div class="sidebar-champion-tag">CHAMPION PIPELINE · {eval_mode_label.upper()}</div>
+                <div class="sidebar-champion-name">{champ_name}</div>
+                <div class="sidebar-champion-metrics">
+                    <div>
+                        <div class="scm-label">PR-AUC</div>
+                        <div class="scm-val" style="color: var(--color-legit);">{best_pr_auc}</div>
+                    </div>
+                    <div>
+                        <div class="scm-label">F1-Score</div>
+                        <div class="scm-val">{best_f1}</div>
+                    </div>
+                    <div>
+                        <div class="scm-label">Ngưỡng</div>
+                        <div class="scm-val" style="color: var(--p-accent);">{rec_th:.2f}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-label">Đặc trưng mất cân bằng</div>
             <table class="kv-table">
                 <tr><td class="kv-key">Tổng giao dịch</td><td class="kv-val">{n_total:,}</td></tr>
                 <tr><td class="kv-key">Gian lận (Class 1)</td><td class="kv-val">{n_fraud:,} ({fraud_pct:.3f}%)</td></tr>
                 <tr><td class="kv-key">Chế độ thẩm định</td><td class="kv-val">{eval_mode_label}</td></tr>
-                <tr><td class="kv-key">Chống rò rỉ dữ liệu</td><td class="kv-val">In-Fold Fit Only</td></tr>
+                <tr><td class="kv-key">Chống rò rỉ</td><td class="kv-val">In-Fold Fit Only</td></tr>
             </table>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown('<div class="sidebar-label">Cấu hình thực nghiệm</div>', unsafe_allow_html=True)
-        st.markdown(
+            <div class="sidebar-label">Cấu hình thực nghiệm</div>
+            <table class="kv-table">
+                <tr><td class="kv-key">Resampling</td><td class="kv-val">RUS, SMOTE, ADASYN, Tomek</td></tr>
+                <tr><td class="kv-key">Mô hình cố định</td><td class="kv-val">Random Forest (100 trees)</td></tr>
+                <tr><td class="kv-key">Chỉ số chính</td><td class="kv-val">Recall · F1 · PR-AUC</td></tr>
+            </table>
+            <div class="sidebar-label">Trạng thái Artifact</div>
+            <table class="kv-table">
+                <tr><td class="kv-key">Dữ liệu thô</td><td class="kv-val">{_status_badge(has_data, "Sẵn sàng", "Thiếu file")}</td></tr>
+                <tr><td class="kv-key">Pipeline dự báo</td><td class="kv-val">{_status_badge(model_ready, "Đã nạp", "Chưa nạp")}</td></tr>
+                <tr><td class="kv-key">Bảng đối chiếu</td><td class="kv-val">{_status_badge(has_metrics, "Đã lưu", "Chưa có")}</td></tr>
+                <tr><td class="kv-key">Khảo sát tỷ lệ</td><td class="kv-val">{_status_badge(has_ratio_study, "Đã lưu", "Chưa chạy")}</td></tr>
+            </table>
             """
-            <table class="kv-table">
-                <tr><td class="kv-key">Kỹ thuật Imbalanced-learn</td><td class="kv-val">RUS, SMOTE, ADASYN, SMOTE-Tomek</td></tr>
-                <tr><td class="kv-key">Mô hình cố định</td><td class="kv-val">Random Forest (scikit-learn)</td></tr>
-                <tr><td class="kv-key">Chỉ số đánh giá chính</td><td class="kv-val">Recall · F1-score · PR-AUC</td></tr>
-            </table>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown('<div class="sidebar-label">Trạng thái kết quả</div>', unsafe_allow_html=True)
-        st.markdown(
-            f"""
-            <table class="kv-table">
-                <tr><td class="kv-key">Dữ liệu thô</td><td class="kv-val">{'Sẵn sàng' if has_data else 'Thiếu file'}</td></tr>
-                <tr><td class="kv-key">Pipeline dự báo</td><td class="kv-val">{'Đã nạp' if model_ready else 'Chưa nạp'}</td></tr>
-                <tr><td class="kv-key">Bảng đối chiếu</td><td class="kv-val">{'Đã lưu' if has_metrics else 'Chưa có'}</td></tr>
-                <tr><td class="kv-key">Khảo sát tỷ lệ</td><td class="kv-val">{'Đã lưu' if has_ratio_study else 'Chưa chạy'}</td></tr>
-                <tr><td class="kv-key">PR-AUC tốt nhất</td><td class="kv-val" style="color: var(--p-accent);">{best_pr_auc}</td></tr>
-            </table>
-            """,
-            unsafe_allow_html=True,
         )
 
 
 def render_pipeline_diagram():
-    """Render technical HTML/CSS pipeline diagram with subtle 3.2s pulse."""
+    """Render technical HTML/CSS pipeline diagram with subtle 3.2s comet pulse."""
     render_html(
-        """
+        f"""
         <div class="dg-card">
             <div class="dg-card-head">
                 <span class="dg-card-title">Luồng xử lý mất cân bằng chống rò rỉ (In-Fold ImbPipeline)</span>
-                <span class="dg-card-meta">Stratified K-Fold → RobustScaler → Imbalanced-learn → Fixed Classifier</span>
+                <span class="dg-card-meta">Stratified K-Fold → RobustScaler → Imbalanced-learn → Fixed Random Forest</span>
             </div>
             <div class="dg-flow">
                 <div class="dg-node">
+                    <div class="dg-node-top">
+                        <span class="dg-step-tag">01</span>
+                        <span class="dg-node-icon">{ICON_DATABASE}</span>
+                    </div>
                     <div class="dg-node-title">Dữ liệu lệch 1:570</div>
                     <div class="dg-node-meta">35 Fraud / 19,965 Normal</div>
                 </div>
                 <div class="dg-conn"></div>
                 <div class="dg-node">
+                    <div class="dg-node-top">
+                        <span class="dg-step-tag">02</span>
+                        <span class="dg-node-icon">{ICON_SLIDERS}</span>
+                    </div>
                     <div class="dg-node-title">RobustScaler (In-Fold)</div>
-                    <div class="dg-node-meta">Fit trên Train Fold</div>
+                    <div class="dg-node-meta">Fit riêng trên Train Fold</div>
                 </div>
                 <div class="dg-conn dg-conn--d2"></div>
                 <div class="dg-node dg-node--accent">
+                    <div class="dg-node-top">
+                        <span class="dg-step-tag">03</span>
+                        <span class="dg-node-icon">{ICON_LAYERS}</span>
+                    </div>
                     <div class="dg-node-title">Imbalanced-learn</div>
                     <div class="dg-node-meta">RUS / SMOTE / ADASYN / Tomek</div>
                 </div>
                 <div class="dg-conn dg-conn--d3"></div>
                 <div class="dg-node">
+                    <div class="dg-node-top">
+                        <span class="dg-step-tag">04</span>
+                        <span class="dg-node-icon">{ICON_TARGET}</span>
+                    </div>
                     <div class="dg-node-title">Mô hình cố định</div>
                     <div class="dg-node-meta">Random Forest (100 trees)</div>
                 </div>
@@ -1344,11 +1884,18 @@ def render_pipeline_diagram():
 
 
 def render_confusion_matrix_html(row: pd.Series):
-    """Render native dark-theme 2x2 confusion matrix directly from metrics row."""
+    """Render native dark-theme 2x2 confusion matrix with rates and mini-metrics strip."""
     tn = int(row["true_negatives"])
     fp = int(row["false_positives"])
     fn = int(row["false_negatives"])
     tp = int(row["true_positives"])
+
+    neg_total = max(tn + fp, 1)
+    pos_total = max(tp + fn, 1)
+    tnr_pct = (tn / neg_total) * 100.0
+    fpr_pct = (fp / neg_total) * 100.0
+    fnr_pct = (fn / pos_total) * 100.0
+    tpr_pct = (tp / pos_total) * 100.0
 
     render_html(
         f"""
@@ -1356,23 +1903,45 @@ def render_confusion_matrix_html(row: pd.Series):
             <div></div>
             <div class="cm-axis-head">Dự báo: Bình thường</div>
             <div class="cm-axis-head">Dự báo: Gian lận</div>
-            <div class="cm-axis-row">Thực tế: Bình thường</div>
+            <div class="cm-axis-row">Thực tế:<br>Bình thường</div>
             <div class="cm-cell cm-cell--neutral">
                 <div class="cm-val">{tn:,}</div>
+                <div class="cm-rate">TNR {tnr_pct:.2f}%</div>
                 <div class="cm-tag">True Negative (TN)</div>
             </div>
-            <div class="cm-cell cm-cell--bad">
+            <div class="cm-cell cm-cell--warn">
                 <div class="cm-val" style="color: var(--color-warn);">{fp:,}</div>
+                <div class="cm-rate">FPR {fpr_pct:.2f}%</div>
                 <div class="cm-tag">False Positive (FP)</div>
             </div>
-            <div class="cm-axis-row">Thực tế: Gian lận</div>
+            <div class="cm-axis-row">Thực tế:<br>Gian lận</div>
             <div class="cm-cell cm-cell--bad">
                 <div class="cm-val" style="color: var(--color-fraud);">{fn:,}</div>
+                <div class="cm-rate">FNR {fnr_pct:.1f}%</div>
                 <div class="cm-tag">False Negative (FN)</div>
             </div>
             <div class="cm-cell cm-cell--good">
                 <div class="cm-val" style="color: var(--color-legit);">{tp:,}</div>
+                <div class="cm-rate">Recall {tpr_pct:.1f}%</div>
                 <div class="cm-tag">True Positive (TP)</div>
+            </div>
+        </div>
+        <div class="cm-mini-strip">
+            <div class="cm-mini-item">
+                <div class="cm-mini-label">Recall</div>
+                <div class="cm-mini-val">{float(row['recall']):.4f}</div>
+            </div>
+            <div class="cm-mini-item">
+                <div class="cm-mini-label">Precision</div>
+                <div class="cm-mini-val">{float(row['precision']):.4f}</div>
+            </div>
+            <div class="cm-mini-item">
+                <div class="cm-mini-label">F1-Score</div>
+                <div class="cm-mini-val" style="color: var(--p-accent);">{float(row['f1_score']):.4f}</div>
+            </div>
+            <div class="cm-mini-item">
+                <div class="cm-mini-label">PR-AUC</div>
+                <div class="cm-mini-val" style="color: var(--color-legit);">{float(row['pr_auc']):.4f}</div>
             </div>
         </div>
         """
@@ -1396,6 +1965,7 @@ def _prepare_eda_data(df: pd.DataFrame) -> dict:
     class_df = pd.DataFrame({
         "Class": ["Bình thường (0)", "Gian lận (1)"],
         "Count": [n_normal, n_fraud],
+        "LabelText": [f"{n_normal:,} ({normal_pct:.2f}%)", f"{n_fraud:,} ({fraud_pct:.3f}%)"],
         "Percentage": [normal_pct, fraud_pct],
         "Color": ["#34d399", "#f87171"],
     })
@@ -1412,13 +1982,13 @@ def _prepare_eda_data(df: pd.DataFrame) -> dict:
     fraud_hours = (fraud_df["Time"] // 3600) % 24
     hourly_fraud = (
         fraud_hours.value_counts()
-        .sort_index()
+        .reindex(range(24), fill_value=0)
         .rename_axis("Hour")
         .reset_index(name="Incidents")
     )
 
     scatter_sample = pd.concat([
-        normal_df.sample(n=min(600, n_normal), random_state=42),
+        normal_df.sample(n=min(650, n_normal), random_state=42),
         fraud_df,
     ]).copy()
     scatter_sample["Status"] = scatter_sample[TARGET_COL].map({0: "Bình thường", 1: "Gian lận"})
@@ -1446,8 +2016,9 @@ def _prepare_eda_data(df: pd.DataFrame) -> dict:
     }
 
 
+@st.fragment
 def _render_eda_inspector_fragment(previews: dict):
-    """Render raw data inspector radio + dataframe inside a fragment to avoid full-tab reruns."""
+    """Render raw data inspector segmented radio + formatted dataframe inside a fragment."""
     filter_choice = st.radio(
         "Lọc bản ghi:",
         ["Tất cả giao dịch", "Chỉ gian lận (Class 1)", "Chỉ hợp lệ (Class 0)"],
@@ -1455,20 +2026,25 @@ def _render_eda_inspector_fragment(previews: dict):
         label_visibility="collapsed",
         key="eda_filter_choice",
     )
-    st.dataframe(previews[filter_choice], use_container_width=True, height=250)
+    st.dataframe(
+        previews[filter_choice],
+        use_container_width=True,
+        height=265,
+        hide_index=True,
+        column_config={
+            "Time": st.column_config.NumberColumn("Time (s)", format="%.0f s"),
+            "Amount": st.column_config.NumberColumn("Amount ($)", format="$%.2f"),
+            "Class": st.column_config.NumberColumn("Class", format="%d"),
+        },
+    )
 
 
 def render_eda_tab(df: pd.DataFrame):
-    """Exploratory Data Analysis tab with horizontal KPI strip and styled charts."""
-    st.markdown(
-        """
-        <div class="section-meta">
-            <div class="section-label">Phân tích khám phá (EDA)</div>
-            <h2 class="section-title">Phân bố giao dịch và độ lệch không gian đặc trưng</h2>
-            <p class="section-desc">Định lượng mức độ mất cân bằng lớp giữa giao dịch hợp lệ và gian lận theo thời gian, giá trị và thành phần PCA.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    """Exploratory Data Analysis tab with KPI strip, Accuracy Paradox callout, and Altair charts."""
+    render_section_meta(
+        "01 · PHÂN TÍCH KHÁM PHÁ (EDA)",
+        "Phân bố giao dịch và độ lệch không gian đặc trưng",
+        "Định lượng mức độ mất cân bằng lớp giữa giao dịch hợp lệ và gian lận theo thời gian, giá trị và thành phần PCA.",
     )
 
     eda = _prepare_eda_data(df)
@@ -1481,84 +2057,76 @@ def render_eda_tab(df: pd.DataFrame):
     avg_fraud_amount = eda["avg_fraud_amount"]
     imbalance_ratio = eda["imbalance_ratio"]
 
-    st.markdown(
+    render_html(
         f"""
         <div class="kpi-strip">
             <div class="kpi-item">
-                <div class="kpi-label">Tổng số giao dịch</div>
+                <div class="kpi-label">{ICON_DATABASE}<span>Tổng số giao dịch</span></div>
                 <div class="kpi-value">{n_total:,}</div>
                 <div class="kpi-sub">Bản ghi hợp nhất</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Tỷ lệ hợp lệ</div>
-                <div class="kpi-value">{normal_pct:.2f}%</div>
+                <div class="kpi-label">{ICON_CHECK}<span>Tỷ lệ hợp lệ</span></div>
+                <div class="kpi-value" style="color: var(--color-legit);">{normal_pct:.2f}%</div>
                 <div class="kpi-sub">{n_normal:,} giao dịch</div>
             </div>
-            <div class="kpi-item">
-                <div class="kpi-label">Số ca gian lận</div>
+            <div class="kpi-item kpi-item--alert">
+                <div class="kpi-label">{ICON_ALERT}<span>Số ca gian lận</span></div>
                 <div class="kpi-value" style="color: var(--color-fraud);">{n_fraud:,}</div>
                 <div class="kpi-sub" style="color: var(--color-fraud);">{fraud_pct:.3f}% tổng mẫu</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Độ lệch mất cân bằng</div>
+                <div class="kpi-label">{ICON_TARGET}<span>Độ lệch mất cân bằng</span></div>
                 <div class="kpi-value">{imbalance_ratio}</div>
                 <div class="kpi-sub">Tỷ số bình thường / gian lận</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Giá trị gian lận TB</div>
+                <div class="kpi-label">{ICON_ACTIVITY}<span>Giá trị gian lận TB</span></div>
                 <div class="kpi-value">${avg_fraud_amount:.2f}</div>
                 <div class="kpi-sub">Hợp lệ TB: ${avg_normal_amount:.2f}</div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
-    st.info(
-        f"**Nghịch lý Accuracy trong bài toán mất cân bằng:** Với tỷ lệ **{imbalance_ratio}** "
-        f"({fraud_pct:.3f}% gian lận), một bộ phân loại ngây thơ dự đoán *100% hợp lệ* vẫn đạt "
-        f"**Accuracy = {normal_pct:.3f}%**, nhưng **Recall = 0.0000** và bỏ lọt toàn bộ {n_fraud} ca gian lận. "
-        f"Vì vậy nghiên cứu sử dụng **Recall, F1-score, PR-AUC** và thẩm định bằng **Repeated Stratified {CV_N_SPLITS}x{CV_N_REPEATS}-Fold CV**."
+    render_callout(
+        "Nghịch lý Accuracy trong bài toán mất cân bằng cực đoan",
+        f"Với tỷ lệ lệch <b>{imbalance_ratio}</b> ({fraud_pct:.3f}% gian lận), một bộ phân loại ngây thơ dự đoán <i>100% hợp lệ</i> vẫn đạt "
+        f"<b>Accuracy = {normal_pct:.3f}%</b>, nhưng <b>Recall = 0.0000</b> và bỏ lọt toàn bộ {n_fraud} ca gian lận. "
+        f"Vì vậy nghiên cứu cố định Random Forest và đánh giá bằng <b>Recall, F1-score, PR-AUC</b> trên <b>Repeated Stratified {CV_N_SPLITS}x{CV_N_REPEATS}-Fold CV</b>.",
+        variant="info",
+        icon_svg=ICON_ALERT,
     )
 
-    # Row 1 Charts: Class Disparity & Amount Distribution
     c1, c2 = st.columns(2, gap="large")
-
     with c1:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Phân bố hai lớp (Thang Symlog)</span>
-                <span class="chart-caption">So sánh số lượng bản ghi</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        bar_chart = (
+        render_chart_header("Phân bố hai lớp (Thang Symlog)", "So sánh số lượng bản ghi")
+        bars = (
             alt.Chart(eda["class_df"])
             .mark_bar(cornerRadius=4, size=26)
             .encode(
-                x=alt.X("Count:Q", title="Số lượng giao dịch (symlog)", scale=alt.Scale(type="symlog")),
+                x=alt.X("Count:Q", title="Số lượng giao dịch (symlog)", scale=alt.Scale(type="symlog", domain=[0, 80000])),
                 y=alt.Y("Class:N", title="", sort="-x"),
                 color=alt.Color("Color:N", scale=None),
-                tooltip=["Class", alt.Tooltip("Count:Q", format=","), alt.Tooltip("Percentage:Q", format=".3f")],
+                tooltip=["Class", alt.Tooltip("Count:Q", format=","), alt.Tooltip("Percentage:Q", format=".3f", title="Tỷ lệ (%)")],
             )
         )
-        st.altair_chart(style_altair(bar_chart, height=220), use_container_width=True)
+        bar_labels = (
+            alt.Chart(eda["class_df"])
+            .mark_text(align="left", dx=8, color="#eef2f7", font="JetBrains Mono, monospace", fontSize=11.5)
+            .encode(
+                x=alt.X("Count:Q"),
+                y=alt.Y("Class:N", sort="-x"),
+                text="LabelText:N",
+            )
+        )
+        st.altair_chart(style_altair(bars + bar_labels, height=225), use_container_width=True)
 
     with c2:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Phân tán giá trị giao dịch</span>
-                <span class="chart-caption">Thang đo Symlog ($)</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_chart_header("Phân tán giá trị giao dịch", "Thang đo Symlog ($)")
         box_chart = (
             alt.Chart(eda["sample_subset"])
-            .mark_boxplot(extent="min-max", size=38)
+            .mark_boxplot(extent="min-max", size=40)
             .encode(
                 x=alt.X("Type:N", title="Nhóm giao dịch"),
                 y=alt.Y("Amount:Q", title="Giá trị ($)", scale=alt.Scale(type="symlog")),
@@ -1567,76 +2135,49 @@ def render_eda_tab(df: pd.DataFrame):
                     scale=alt.Scale(domain=["Bình thường", "Gian lận"], range=["#34d399", "#f87171"]),
                     legend=None,
                 ),
-                tooltip=["Type", "Amount"],
+                tooltip=["Type", alt.Tooltip("Amount:Q", format="$.2f")],
             )
         )
-        st.altair_chart(style_altair(box_chart, height=220), use_container_width=True)
+        st.altair_chart(style_altair(box_chart, height=225), use_container_width=True)
 
-    # Row 2 Charts: Temporal Pattern & PCA Feature Shift
     c3, c4 = st.columns(2, gap="large")
-
     with c3:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Tần suất gian lận theo chu kỳ 24 giờ</span>
-                <span class="chart-caption">Tổng hợp theo giờ UTC</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_chart_header("Tần suất gian lận theo chu kỳ 24 giờ", "Tổng hợp theo giờ UTC")
+        base_hr = alt.Chart(eda["hourly_fraud"]).encode(
+            x=alt.X("Hour:Q", title="Khung giờ (0–23h)", scale=alt.Scale(domain=[0, 23])),
+            y=alt.Y("Incidents:Q", title="Số ca gian lận"),
+            tooltip=[alt.Tooltip("Hour:Q", title="Giờ UTC"), alt.Tooltip("Incidents:Q", title="Số ca gian lận")],
         )
-        hour_chart = (
-            alt.Chart(eda["hourly_fraud"])
-            .mark_line(point=alt.OverlayMarkDef(color="#f87171", size=44), color="#f87171", strokeWidth=2)
-            .encode(
-                x=alt.X("Hour:Q", title="Khung giờ (0–23h)", scale=alt.Scale(domain=[0, 23])),
-                y=alt.Y("Incidents:Q", title="Số ca gian lận"),
-                tooltip=["Hour", "Incidents"],
-            )
-        )
-        st.altair_chart(style_altair(hour_chart, height=220), use_container_width=True)
+        hr_area = base_hr.mark_area(color="#f87171", opacity=0.14)
+        hr_line = base_hr.mark_line(color="#f87171", strokeWidth=2)
+        hr_pts = base_hr.mark_point(color="#f87171", filled=True, size=46)
+        st.altair_chart(style_altair(hr_area + hr_line + hr_pts, height=225), use_container_width=True)
 
     with c4:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Biên phân tách không gian ẩn (V14 và V12)</span>
-                <span class="chart-caption">Mẫu đối chiếu PCA</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_chart_header("Biên phân tách không gian ẩn (V14 và V12)", "Mẫu đối chiếu PCA")
         scatter_chart = (
             alt.Chart(eda["scatter_sample"])
-            .mark_circle(size=32, opacity=0.72)
+            .mark_circle(size=34, opacity=0.76)
             .encode(
                 x=alt.X("V14:Q", title="Thành phần PCA V14"),
                 y=alt.Y("V12:Q", title="Thành phần PCA V12"),
                 color=alt.Color(
                     "Status:N",
                     scale=alt.Scale(domain=["Bình thường", "Gian lận"], range=["#64748b", "#f87171"]),
-                    legend=None,
+                    title="Phân loại",
                 ),
-                tooltip=["Status", "V14", "V12", "Amount"],
+                tooltip=["Status", alt.Tooltip("V14:Q", format=".3f"), alt.Tooltip("V12:Q", format=".3f"), alt.Tooltip("Amount:Q", format="$.2f")],
             )
         )
-        st.altair_chart(style_altair(scatter_chart, height=220), use_container_width=True)
+        st.altair_chart(style_altair(scatter_chart, height=225), use_container_width=True)
 
-    # Raw Data Inspector
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 18px;">
-            <span class="chart-title">Kiểm tra bản ghi dữ liệu gốc</span>
-            <span class="chart-caption">Hiển thị tối đa 50 dòng theo bộ lọc</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    render_chart_header("Kiểm tra bản ghi dữ liệu gốc", "Hiển thị tối đa 50 dòng theo bộ lọc", margin_top=14)
     _render_eda_inspector_fragment(eda["previews"])
 
 
+@st.fragment
 def _render_bench_metric_chart_fragment(metrics_df: pd.DataFrame):
-    """Render metric comparison bar chart in a fragment for instant selectbox updates."""
+    """Render metric comparison bar chart with direct labels and baseline reference rule."""
     metric_choice = st.selectbox(
         "Chỉ số đối chiếu:",
         ["recall", "f1_score", "pr_auc", "precision", "roc_auc"],
@@ -1651,24 +2192,59 @@ def _render_bench_metric_chart_fragment(metrics_df: pd.DataFrame):
         label_visibility="collapsed",
     )
 
-    chart_data = metrics_df.sort_values(by=metric_choice, ascending=False)
-    comp_chart = (
+    chart_data = metrics_df.sort_values(by=metric_choice, ascending=False).copy()
+    label_col = "resampler_display" if "resampler_display" in chart_data.columns else "model"
+    top_val = float(chart_data[metric_choice].max()) if not chart_data.empty else 1.0
+    chart_data["_tier"] = np.where(
+        chart_data["resampler"] == "none",
+        "Baseline",
+        np.where(chart_data[metric_choice] >= top_val - 1e-6, "Dẫn đầu", "Resampling"),
+    )
+    chart_data["_val_str"] = chart_data[metric_choice].map(lambda v: f"{v:.4f}")
+
+    bars = (
         alt.Chart(chart_data)
-        .mark_bar(cornerRadius=3, height=22)
+        .mark_bar(cornerRadius=3, height=20)
         .encode(
-            x=alt.X(f"{metric_choice}:Q", title=f"Điểm {metric_choice.upper()}", scale=alt.Scale(domain=[0, 1.05])),
-            y=alt.Y("model:N", title="", sort="-x"),
-            color=alt.condition(
-                alt.datum.resampler == "none",
-                alt.value("#64748b"),
-                alt.value("#5ab9fc"),
+            x=alt.X(f"{metric_choice}:Q", title=f"Điểm {metric_choice.upper()}", scale=alt.Scale(domain=[0, 1.08])),
+            y=alt.Y(f"{label_col}:N", title="", sort="-x"),
+            color=alt.Color(
+                "_tier:N",
+                scale=alt.Scale(
+                    domain=["Dẫn đầu", "Resampling", "Baseline"],
+                    range=["#34d399", "#5ab9fc", "#64748b"],
+                ),
+                legend=None,
             ),
             tooltip=["model", "sampling_strategy", alt.Tooltip(f"{metric_choice}:Q", format=".4f")],
         )
     )
-    st.altair_chart(style_altair(comp_chart, height=260), use_container_width=True)
+    labels = (
+        alt.Chart(chart_data)
+        .mark_text(align="left", dx=6, color="#eef2f7", font="JetBrains Mono, monospace", fontSize=11)
+        .encode(
+            x=alt.X(f"{metric_choice}:Q"),
+            y=alt.Y(f"{label_col}:N", sort="-x"),
+            text="_val_str:N",
+        )
+    )
+
+    layered = bars + labels
+    baseline_sub = chart_data[chart_data["resampler"] == "none"]
+    if not baseline_sub.empty:
+        base_score = float(baseline_sub.iloc[0][metric_choice])
+        rule_df = pd.DataFrame({"x": [base_score]})
+        base_rule = (
+            alt.Chart(rule_df)
+            .mark_rule(strokeDash=[4, 4], color="#94a3b8", strokeWidth=1.5)
+            .encode(x="x:Q")
+        )
+        layered = layered + base_rule
+
+    st.altair_chart(style_altair(layered, height=295), use_container_width=True)
 
 
+@st.fragment
 def _render_bench_cm_fragment(metrics_df: pd.DataFrame):
     """Render confusion matrix and diagnostic curves selector in a fragment."""
     selected_model = st.selectbox(
@@ -1686,12 +2262,14 @@ def _render_bench_cm_fragment(metrics_df: pd.DataFrame):
         with col_art1:
             render_confusion_matrix_html(selected_row)
         with col_art2:
-            if curve_path.exists():
-                st.image(str(curve_path), use_container_width=True)
-            else:
-                st.info("Chưa có biểu đồ đường cong cho pipeline này.")
+            render_figure_stage(
+                curve_path,
+                title=f"Đường cong PR & ROC · {selected_row.get('resampler_display', selected_model)}",
+                caption="High-DPI Diagnostic Curve",
+            )
 
 
+@st.fragment
 def _render_bench_stat_fragment(stat_df: pd.DataFrame):
     """Render Wilcoxon statistical significance selector and table in a fragment."""
     stat_metric = st.selectbox(
@@ -1702,31 +2280,39 @@ def _render_bench_stat_fragment(stat_df: pd.DataFrame):
     )
     sub_stat = stat_df[stat_df["metric"] == stat_metric][
         ["method", "baseline_mean", "method_mean", "mean_diff", "win_tie_loss", "wilcoxon_p_value", "significant_p05"]
-    ].rename(
+    ].copy()
+    sub_stat["significant_label"] = np.where(sub_stat["significant_p05"].astype(bool), "✓ Có ý nghĩa", "— Không")
+    sub_stat = sub_stat.drop(columns=["significant_p05"]).rename(
         columns={
             "method": "Phương pháp",
             "baseline_mean": "Baseline TB",
             "method_mean": "Phương pháp TB",
             "mean_diff": "Chênh lệch (Δ)",
-            "win_tie_loss": "Thắng/Hòa/Thua (Folds)",
-            "wilcoxon_p_value": "Wilcoxon p-value",
-            "significant_p05": "Ý nghĩa (p < 0.05)",
+            "win_tie_loss": "Thắng/Hòa/Thua",
+            "wilcoxon_p_value": "Wilcoxon p",
+            "significant_label": "Ý nghĩa (p < 0.05)",
         }
     )
-    st.dataframe(sub_stat, use_container_width=True, height=260)
+    st.dataframe(
+        sub_stat,
+        use_container_width=True,
+        height=275,
+        hide_index=True,
+        column_config={
+            "Baseline TB": st.column_config.NumberColumn("Baseline TB", format="%.4f"),
+            "Phương pháp TB": st.column_config.NumberColumn("Phương pháp TB", format="%.4f"),
+            "Chênh lệch (Δ)": st.column_config.NumberColumn("Chênh lệch (Δ)", format="%+.4f"),
+            "Wilcoxon p": st.column_config.NumberColumn("Wilcoxon p", format="%.4f"),
+        },
+    )
 
 
 def render_benchmark_tab(df: pd.DataFrame):
     """Imbalanced-learn benchmark evaluation tab."""
-    st.markdown(
-        f"""
-        <div class="section-meta">
-            <div class="section-label">Thực nghiệm Imbalanced-learn (Benchmark)</div>
-            <h2 class="section-title">So sánh Data-level, Hybrid Cleaning, Ensemble &amp; Post-processing</h2>
-            <p class="section-desc">Cố định mô hình Random Forest, đánh giá bằng Repeated Stratified {CV_N_SPLITS}x{CV_N_REPEATS}-Fold CV, Nested Threshold Tuning không rò rỉ và phân tích chi phí theo Amount.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_section_meta(
+        "02 · THỰC NGHIỆM IMBALANCED-LEARN (BENCHMARK)",
+        "So sánh Data-level, Hybrid Cleaning, Ensemble & Post-processing",
+        f"Cố định mô hình Random Forest, đánh giá bằng Repeated Stratified {CV_N_SPLITS}x{CV_N_REPEATS}-Fold CV, Nested Threshold Tuning không rò rỉ và phân tích chi phí theo Amount.",
     )
 
     render_pipeline_diagram()
@@ -1793,118 +2379,106 @@ def render_benchmark_tab(df: pd.DataFrame):
 
     metrics_df, best_row = get_best_model_summary()
     if metrics_df is None or metrics_df.empty:
-        st.info("Chưa có kết quả thực nghiệm. Nhấn nút 'Chạy thực nghiệm Imbalanced-learn' ở trên để bắt đầu.")
+        render_callout(
+            "Chưa có kết quả thực nghiệm",
+            "Nhấn nút <b>Chạy thực nghiệm Imbalanced-learn</b> ở trên để huấn luyện và sinh bảng đối chiếu.",
+            variant="info",
+            icon_svg=ICON_LAYERS,
+        )
         return
 
     baseline_rows = metrics_df[metrics_df["resampler"] == "none"]
     baseline_pr = float(baseline_rows.iloc[0]["pr_auc"]) if not baseline_rows.empty else None
     baseline_rec = float(baseline_rows.iloc[0]["recall"]) if not baseline_rows.empty else None
+    baseline_f1 = float(baseline_rows.iloc[0]["f1_score"]) if not baseline_rows.empty else None
 
     if best_row is not None:
-        rec_delta = f" (+{(best_row['recall'] - baseline_rec)*100:.1f}% vs Baseline)" if baseline_rec is not None else ""
-        pr_delta = f" ({best_row['pr_auc'] - baseline_pr:+.4f} vs Baseline)" if baseline_pr is not None else ""
-        st.markdown(
+        rec_diff = (best_row["recall"] - baseline_rec) * 100.0 if baseline_rec is not None else 0.0
+        pr_diff = best_row["pr_auc"] - baseline_pr if baseline_pr is not None else 0.0
+        f1_diff = best_row["f1_score"] - baseline_f1 if baseline_f1 is not None else 0.0
+        rec_badge = f'<span class="delta-badge delta-badge--pos">{rec_diff:+.1f}% vs Base</span>' if baseline_rec is not None else ""
+        pr_badge = f'<span class="delta-badge delta-badge--pos">{pr_diff:+.4f} vs Base</span>' if baseline_pr is not None else ""
+        f1_badge = f'<span class="delta-badge delta-badge--pos">{f1_diff:+.4f} vs Base</span>' if baseline_f1 is not None else ""
+
+        champ_display = best_row.get("resampler_display", best_row["model"])
+        render_html(
             f"""
             <div class="kpi-strip" style="grid-template-columns: repeat(4, 1fr);">
                 <div class="kpi-item">
-                    <div class="kpi-label">Phương pháp dẫn đầu</div>
-                    <div class="kpi-value" style="font-size: 16px; color: var(--p-accent);">{best_row['model']}</div>
+                    <div class="kpi-label">{ICON_SHIELD}<span>Phương pháp dẫn đầu</span></div>
+                    <div class="kpi-value" style="font-size: 16px; color: var(--p-accent);">{champ_display}</div>
                     <div class="kpi-sub">Tỷ lệ: {best_row.get('sampling_strategy', 'N/A')}</div>
                 </div>
                 <div class="kpi-item">
-                    <div class="kpi-label">Recall (Phát hiện gian lận)</div>
+                    <div class="kpi-label">{ICON_TARGET}<span>Recall (Phát hiện gian lận)</span></div>
                     <div class="kpi-value">{best_row['recall']:.4f}</div>
-                    <div class="kpi-sub">TP: {int(best_row['true_positives'])} / {int(best_row['true_positives']) + int(best_row['false_negatives'])}{rec_delta}</div>
+                    <div class="kpi-sub">TP: {int(best_row['true_positives'])}/{int(best_row['true_positives']) + int(best_row['false_negatives'])} {rec_badge}</div>
                 </div>
                 <div class="kpi-item">
-                    <div class="kpi-label">F1-Score</div>
+                    <div class="kpi-label">{ICON_ACTIVITY}<span>F1-Score</span></div>
                     <div class="kpi-value">{best_row['f1_score']:.4f}</div>
-                    <div class="kpi-sub">Precision: {best_row['precision']:.4f}</div>
+                    <div class="kpi-sub">Prec: {best_row['precision']:.4f} {f1_badge}</div>
                 </div>
                 <div class="kpi-item">
-                    <div class="kpi-label">PR-AUC</div>
+                    <div class="kpi-label">{ICON_CHECK}<span>PR-AUC</span></div>
                     <div class="kpi-value" style="color: var(--color-legit);">{best_row['pr_auc']:.4f}</div>
-                    <div class="kpi-sub">FN: {int(best_row['false_negatives'])} | FP: {int(best_row['false_positives'])}{pr_delta}</div>
+                    <div class="kpi-sub">FN: {int(best_row['false_negatives'])} · FP: {int(best_row['false_positives'])} {pr_badge}</div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
-    st.markdown(
-        """
-        <div class="chart-header">
-            <span class="chart-title">Bảng kết quả so sánh Recall, F1-score, PR-AUC</span>
-            <span class="chart-caption">Ô nổi bật đánh dấu giá trị cao nhất từng cột</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_chart_header(
+        "Bảng kết quả so sánh Recall, F1-score, PR-AUC",
+        "Thanh tiến độ trực quan tỷ lệ hiệu năng từng phương pháp",
     )
 
-    preferred_cols = [
-        "resampler_display", "sampling_strategy",
-        "recall", "recall_cv_std",
-        "f1_score", "f1_cv_std",
-        "pr_auc", "pr_auc_cv_std",
-        "precision",
-        "nested_opt_threshold_mean", "nested_opt_f1_score", "brier_score",
-        "fraud_amount_caught", "total_financial_cost",
-        "true_positives", "false_negatives", "false_positives",
+    col_map = [
+        ("resampler_display", "Phương pháp"),
+        ("sampling_strategy", "Tỷ lệ"),
+        ("recall", "Recall"),
+        ("f1_score", "F1-Score"),
+        ("pr_auc", "PR-AUC"),
+        ("precision", "Precision"),
+        ("nested_opt_threshold_mean", "Ngưỡng"),
+        ("brier_score", "Brier"),
+        ("fraud_amount_caught", "Thu hồi ($)"),
+        ("total_financial_cost", "Chi phí ($)"),
+        ("true_positives", "TP"),
+        ("false_negatives", "FN"),
+        ("false_positives", "FP"),
     ]
-    available_cols = [c for c in preferred_cols if c in metrics_df.columns]
-    clean_metrics = metrics_df[available_cols].copy()
+    avail_pairs = [(src, dst) for src, dst in col_map if src in metrics_df.columns]
+    leader_df = metrics_df[[src for src, _ in avail_pairs]].rename(columns=dict(avail_pairs)).copy()
 
-    fmt_map = {
-        "recall": "{:.4f}",
-        "recall_cv_std": "±{:.4f}",
-        "f1_score": "{:.4f}",
-        "f1_cv_std": "±{:.4f}",
-        "pr_auc": "{:.4f}",
-        "pr_auc_cv_std": "±{:.4f}",
-        "precision": "{:.4f}",
-        "nested_opt_threshold_mean": "{:.2f}",
-        "nested_opt_f1_score": "{:.4f}",
-        "brier_score": "{:.4f}",
-        "fraud_amount_caught": "${:,.0f}",
-        "total_financial_cost": "${:,.0f}",
-        "true_positives": "{:d}",
-        "false_negatives": "{:d}",
-        "false_positives": "{:d}",
+    col_cfg = {
+        "Recall": st.column_config.ProgressColumn("Recall", min_value=0.0, max_value=1.0, format="%.4f"),
+        "F1-Score": st.column_config.ProgressColumn("F1-Score", min_value=0.0, max_value=1.0, format="%.4f"),
+        "PR-AUC": st.column_config.ProgressColumn("PR-AUC", min_value=0.0, max_value=1.0, format="%.4f"),
+        "Precision": st.column_config.ProgressColumn("Precision", min_value=0.0, max_value=1.0, format="%.4f"),
+        "Ngưỡng": st.column_config.NumberColumn("Ngưỡng", format="%.2f"),
+        "Brier": st.column_config.NumberColumn("Brier", format="%.4f"),
+        "Thu hồi ($)": st.column_config.NumberColumn("Thu hồi ($)", format="$%,.0f"),
+        "Chi phí ($)": st.column_config.NumberColumn("Chi phí ($)", format="$%,.0f"),
+        "TP": st.column_config.NumberColumn("TP", format="%d"),
+        "FN": st.column_config.NumberColumn("FN", format="%d"),
+        "FP": st.column_config.NumberColumn("FP", format="%d"),
     }
-    active_fmt = {k: v for k, v in fmt_map.items() if k in clean_metrics.columns}
-    highlight_cols = [c for c in ["recall", "f1_score", "pr_auc", "precision", "nested_opt_f1_score"] if c in clean_metrics.columns]
+    active_col_cfg = {k: v for k, v in col_cfg.items() if k in leader_df.columns}
+    st.dataframe(leader_df, use_container_width=True, height=360, hide_index=True, column_config=active_col_cfg)
 
-    styled_df = clean_metrics.style.format(active_fmt).highlight_max(
-        subset=highlight_cols,
-        color="rgba(90, 185, 252, 0.22)",
-        axis=0,
+    render_chart_header(
+        "So sánh trực quan Recall, F1-score và PR-AUC",
+        "Đường đứt nét biểu thị mức Baseline (None)",
+        margin_top=18,
     )
-
-    st.dataframe(styled_df, use_container_width=True, height=340)
-
-    # Bar comparison chart (Recall, F1-Score, PR-AUC)
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 20px;">
-            <span class="chart-title">So sánh trực quan Recall, F1-score và PR-AUC</span>
-            <span class="chart-caption">Sắp xếp giảm dần theo chỉ số đang chọn</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     _render_bench_metric_chart_fragment(metrics_df)
 
-    # Imbalanced-learn class distribution effect & combined PR curve
     if {"train_normal_before", "train_fraud_before", "train_normal_after", "train_fraud_after"}.issubset(metrics_df.columns):
-        st.markdown(
-            """
-            <div class="chart-header" style="margin-top: 20px;">
-                <span class="chart-title">Tác động lên phân bố lớp tập Train (Imbalanced-learn)</span>
-                <span class="chart-caption">Số mẫu gốc, mẫu tổng hợp thêm, mẫu đa số cắt bỏ &amp; Tomek links</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        render_chart_header(
+            "Tác động lên tập Train & Đường biên đánh đổi Precision–Recall",
+            "Biến đổi mẫu Imbalanced-learn (trái) & Pareto Precision vs Recall (phải)",
+            margin_top=18,
         )
         dist_col, pr_col = st.columns([1.05, 1.1], gap="large")
         with dist_col:
@@ -1932,14 +2506,13 @@ def render_benchmark_tab(df: pd.DataFrame):
                     "imbalance_ratio_after": "Tỷ lệ sau",
                 }
             )
-            st.dataframe(dist_df, use_container_width=True, height=245)
+            st.dataframe(dist_df, use_container_width=True, height=255, hide_index=True)
             with st.expander("Xem code mẫu Imbalanced-learn (chống rò rỉ dữ liệu)", expanded=False):
                 st.code(
                     """from imblearn.pipeline import Pipeline as ImbPipeline
 from imblearn.under_sampling import RandomUnderSampler, TomekLinks, EditedNearestNeighbours
 from imblearn.over_sampling import SMOTE, BorderlineSMOTE, ADASYN
 from imblearn.combine import SMOTETomek, SMOTEENN
-from imblearn.ensemble import BalancedRandomForestClassifier
 from sklearn.ensemble import RandomForestClassifier
 
 samplers = {
@@ -1961,36 +2534,65 @@ for name, sampler in samplers.items():
 """,
                     language="python",
                 )
+
         with pr_col:
+            pareto_df = metrics_df.copy()
+            label_field = "resampler_display" if "resampler_display" in pareto_df.columns else "model"
+            pareto_pts = (
+                alt.Chart(pareto_df)
+                .mark_circle(opacity=0.92, stroke="#080b12", strokeWidth=1.2)
+                .encode(
+                    x=alt.X("recall:Q", title="Recall", scale=alt.Scale(domain=[0.65, 0.96])),
+                    y=alt.Y("precision:Q", title="Precision", scale=alt.Scale(domain=[0.20, 1.02])),
+                    size=alt.Size("f1_score:Q", title="F1-Score", scale=alt.Scale(range=[90, 340]), legend=None),
+                    color=alt.Color(
+                        f"{label_field}:N",
+                        scale=alt.Scale(range=FINTECH_PALETTE),
+                        legend=None,
+                    ),
+                    tooltip=[
+                        alt.Tooltip(f"{label_field}:N", title="Phương pháp"),
+                        alt.Tooltip("recall:Q", format=".4f", title="Recall"),
+                        alt.Tooltip("precision:Q", format=".4f", title="Precision"),
+                        alt.Tooltip("f1_score:Q", format=".4f", title="F1-Score"),
+                        alt.Tooltip("pr_auc:Q", format=".4f", title="PR-AUC"),
+                    ],
+                )
+            )
+            pareto_txt = (
+                alt.Chart(pareto_df)
+                .mark_text(align="left", dx=8, dy=-4, color="#bcc7d6", font="Be Vietnam Pro, sans-serif", fontSize=10.5)
+                .encode(
+                    x="recall:Q",
+                    y="precision:Q",
+                    text=f"{label_field}:N",
+                )
+            )
+            st.altair_chart(style_altair(pareto_pts + pareto_txt, height=255), use_container_width=True)
+
             pr_comp_path = FIGURES_DIR / "pr_curves_comparison.png"
             if pr_comp_path.exists():
-                st.image(str(pr_comp_path), use_container_width=True)
+                with st.expander("Xem biểu đồ đường cong PR gốc (High-DPI Thesis Figure)", expanded=False):
+                    render_figure_stage(
+                        pr_comp_path,
+                        title="Precision–Recall Curves Comparison",
+                        caption="pr_curves_comparison.png",
+                    )
 
-    # Detailed Confusion Matrix (Native Dark HTML) & PR/ROC Diagnostic Curves
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 20px;">
-            <span class="chart-title">Kiểm tra ma trận nhầm lẫn và đường cong chẩn đoán</span>
-            <span class="chart-caption">Chọn từng pipeline để xem chi tiết</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_chart_header(
+        "Kiểm tra ma trận nhầm lẫn và đường cong chẩn đoán",
+        "Chọn từng pipeline để xem chi tiết TNR / FPR / FNR / Recall",
+        margin_top=18,
     )
-
     _render_bench_cm_fragment(metrics_df)
 
-    # Statistical significance testing (Wilcoxon Signed-Rank vs Baseline across CV folds)
     if STAT_TEST_FILE.exists():
         stat_df = _read_csv_cached(str(STAT_TEST_FILE), _file_mtime(STAT_TEST_FILE))
         if not stat_df.empty:
-            st.markdown(
-                """
-                <div class="chart-header" style="margin-top: 22px;">
-                    <span class="chart-title">Kiểm định Ý nghĩa Thống kê (Wilcoxon Signed-Rank Test vs Baseline)</span>
-                    <span class="chart-caption">Kiểm chứng sự cải thiện trên các Fold CV có ý nghĩa thống kê (p &lt; 0.05) hay không</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            render_chart_header(
+                "Kiểm định Ý nghĩa Thống kê (Wilcoxon Signed-Rank Test vs Baseline)",
+                "Kiểm chứng sự cải thiện trên các Fold CV có ý nghĩa thống kê (p < 0.05) hay không",
+                margin_top=20,
             )
             _render_bench_stat_fragment(stat_df)
 
@@ -2068,6 +2670,7 @@ def _get_cached_resampling_viz(
     return counts, pd.concat([df_norm, df_fraud_orig, df_fraud_syn], ignore_index=True)
 
 
+@st.fragment
 def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
     """Render Deep-Dive resampling geometry controls, KPIs, and scatter chart in a fragment."""
     g_col1, g_col2 = st.columns([1.2, 1.0], gap="medium")
@@ -2089,32 +2692,31 @@ def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
     X_tr, y_tr = _get_cached_train_split(df)
     counts, geo_df = _get_cached_resampling_viz(X_tr, y_tr, vis_resampler, vis_ratio, len(df))
 
-    st.markdown(
+    render_html(
         f"""
         <div class="kpi-strip" style="grid-template-columns: repeat(4, 1fr);">
             <div class="kpi-item">
-                <div class="kpi-label">Train Class 0 (Sau)</div>
+                <div class="kpi-label">{ICON_DATABASE}<span>Train Class 0 (Sau)</span></div>
                 <div class="kpi-value">{counts['train_normal_after']:,}</div>
                 <div class="kpi-sub">Trước: {counts['train_normal_before']:,} (Loại: {counts['majority_removed']:,})</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Train Class 1 (Sau)</div>
+                <div class="kpi-label">{ICON_ALERT}<span>Train Class 1 (Sau)</span></div>
                 <div class="kpi-value" style="color: var(--color-fraud);">{counts['train_fraud_after']:,}</div>
                 <div class="kpi-sub">Trước: {counts['train_fraud_before']:,} (Tổng hợp: +{counts['synthetic_frauds_added']:,})</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Tỷ lệ sau Resample</div>
+                <div class="kpi-label">{ICON_TARGET}<span>Tỷ lệ sau Resample</span></div>
                 <div class="kpi-value" style="color: var(--p-accent);">{counts['imbalance_ratio_after']}</div>
                 <div class="kpi-sub">Gốc: 1 : {counts['train_normal_before'] // max(counts['train_fraud_before'], 1)}</div>
             </div>
             <div class="kpi-item">
-                <div class="kpi-label">Làm sạch biên (Tomek / ENN)</div>
+                <div class="kpi-label">{ICON_LAYERS}<span>Làm sạch biên (Tomek / ENN)</span></div>
                 <div class="kpi-value">{counts['tomek_links_removed'] + counts.get('enn_cleaned_total', 0)}</div>
-                <div class="kpi-sub">C0 loại: {counts['majority_removed']:,} | C1 loại: {counts.get('minority_removed', 0):,}</div>
+                <div class="kpi-sub">C0 loại: {counts['majority_removed']:,} · C1 loại: {counts.get('minority_removed', 0):,}</div>
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     color_domain = [
@@ -2126,7 +2728,7 @@ def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
     color_range = ["#64748b", "#34d399", "#fbbf24", "#f87171"]
     geo_chart = (
         alt.Chart(geo_df)
-        .mark_circle(size=44, opacity=0.78)
+        .mark_circle(size=44, opacity=0.80)
         .encode(
             x=alt.X("V14:Q", title="Thành phần PCA V14"),
             y=alt.Y("V12:Q", title="Thành phần PCA V12"),
@@ -2141,40 +2743,18 @@ def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
     st.altair_chart(style_altair(geo_chart, height=300), use_container_width=True)
 
 
-def render_deep_dive_tab(df: pd.DataFrame):
-    """Deep-dive tab specifically analyzing imbalance-handling mechanics, ratios, and thresholds."""
-    st.markdown(
-        """
-        <div class="section-meta">
-            <div class="section-label">Phân tích chuyên sâu Xử lý Mất cân bằng</div>
-            <h2 class="section-title">Cơ chế Resampling, Độ nhạy Tỷ lệ &amp; Tối ưu Ngưỡng Quyết Định</h2>
-            <p class="section-desc">Quan sát trực tiếp cách Imbalanced-learn biến đổi không gian mẫu Train, ảnh hưởng của sampling_strategy (0.05 → 1.0) và dịch chuyển ngưỡng sau resampling.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # 1. Geometry Visualization: Original vs Synthetic / Retained samples
-    st.markdown(
-        """
-        <div class="chart-header">
-            <span class="chart-title">1. Không gian mẫu Train trước và sau Resampling (V14 vs V12)</span>
-            <span class="chart-caption">Minh họa điểm hợp lệ gốc, gian lận gốc và gian lận tổng hợp (Synthetic)</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+def _render_deep_subtab_geometry_and_ratio(df: pd.DataFrame):
+    """Sub-tab 1: Geometry visualization + interactive Sampling Ratio sensitivity."""
+    render_chart_header(
+        "Không gian mẫu Train trước và sau Resampling (V14 vs V12)",
+        "Minh họa điểm hợp lệ gốc, gian lận gốc và gian lận tổng hợp (Synthetic)",
     )
     _render_deep_dive_geometry_fragment(df)
 
-    # 2. Sampling Ratio Sensitivity Study (0.05 -> 1.0)
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">2. Khảo sát độ nhạy tỷ lệ sampling_strategy (0.05 → 1.0)</span>
-            <span class="chart-caption">Lý giải vì sao ép cân bằng 1:1 từ 28 ca gốc làm giảm PR-AUC &amp; Precision</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_chart_header(
+        "Khảo sát độ nhạy tỷ lệ sampling_strategy (0.05 → 1.0)",
+        "Lý giải vì sao ép cân bằng 1:1 từ 28 ca gốc làm giảm PR-AUC & Precision",
+        margin_top=18,
     )
 
     r_col1, r_col2 = st.columns([1.3, 1.0], gap="medium")
@@ -2199,9 +2779,43 @@ def render_deep_dive_tab(df: pd.DataFrame):
 
     if RATIO_STUDY_FILE.exists():
         ratio_df = _read_csv_cached(str(RATIO_STUDY_FILE), _file_mtime(RATIO_STUDY_FILE))
-        ratio_fig = FIGURES_DIR / "sampling_ratio_sensitivity.png"
-        if ratio_fig.exists():
-            st.image(str(ratio_fig), use_container_width=True)
+        ratio_metric = st.selectbox(
+            "Chỉ số quan sát theo tỷ lệ sampling_strategy:",
+            ["pr_auc", "f1_score", "recall", "precision"],
+            key="deep_ratio_metric",
+            format_func=lambda m: {"pr_auc": "PR-AUC", "f1_score": "F1-Score", "recall": "Recall", "precision": "Precision"}[m],
+        )
+
+        line_df = ratio_df[ratio_df["sampling_ratio"].notna()].copy()
+        if not line_df.empty:
+            ratio_lines = (
+                alt.Chart(line_df)
+                .mark_line(point=True, strokeWidth=2.2)
+                .encode(
+                    x=alt.X("sampling_ratio:O", title="Tỷ lệ sampling_strategy (Class 1 / Class 0)"),
+                    y=alt.Y(f"{ratio_metric}:Q", title=ratio_metric.upper(), scale=alt.Scale(zero=False)),
+                    color=alt.Color("resampler_display:N", title="Phương pháp", scale=alt.Scale(range=FINTECH_PALETTE)),
+                    tooltip=[
+                        alt.Tooltip("resampler_display:N", title="Phương pháp"),
+                        alt.Tooltip("ratio_label:N", title="Tỷ lệ"),
+                        alt.Tooltip("pr_auc:Q", format=".4f", title="PR-AUC"),
+                        alt.Tooltip("f1_score:Q", format=".4f", title="F1-Score"),
+                        alt.Tooltip("recall:Q", format=".4f", title="Recall"),
+                        alt.Tooltip("precision:Q", format=".4f", title="Precision"),
+                    ],
+                )
+            )
+            layered_ratio = ratio_lines
+            base_rows = ratio_df[ratio_df["resampler"] == "none"]
+            if not base_rows.empty:
+                base_val = float(base_rows.iloc[0][ratio_metric])
+                base_line = (
+                    alt.Chart(pd.DataFrame({"y": [base_val], "lbl": [f"Baseline ({base_val:.4f})"]}))
+                    .mark_rule(strokeDash=[5, 4], color="#94a3b8", strokeWidth=1.5)
+                    .encode(y="y:Q")
+                )
+                layered_ratio = layered_ratio + base_line
+            st.altair_chart(style_altair(layered_ratio, height=270), use_container_width=True)
 
         display_ratio = ratio_df[
             ["resampler_display", "ratio_label", "train_normal_after", "train_fraud_after", "recall", "f1_score", "pr_auc", "precision"]
@@ -2217,23 +2831,37 @@ def render_deep_dive_tab(df: pd.DataFrame):
                 "precision": "Precision",
             }
         )
-        st.dataframe(display_ratio, use_container_width=True, height=260)
+        st.dataframe(
+            display_ratio,
+            use_container_width=True,
+            height=265,
+            hide_index=True,
+            column_config={
+                "Recall": st.column_config.ProgressColumn("Recall", min_value=0.0, max_value=1.0, format="%.4f"),
+                "F1-score": st.column_config.ProgressColumn("F1-score", min_value=0.0, max_value=1.0, format="%.4f"),
+                "PR-AUC": st.column_config.ProgressColumn("PR-AUC", min_value=0.0, max_value=1.0, format="%.4f"),
+                "Precision": st.column_config.ProgressColumn("Precision", min_value=0.0, max_value=1.0, format="%.4f"),
+            },
+        )
+        ratio_fig = FIGURES_DIR / "sampling_ratio_sensitivity.png"
+        if ratio_fig.exists():
+            with st.expander("Xem biểu đồ tĩnh Khảo sát tỷ lệ (High-DPI Thesis Figure)", expanded=False):
+                render_figure_stage(ratio_fig, "Sampling Ratio Sensitivity", "sampling_ratio_sensitivity.png")
     else:
-        st.info("Chưa có dữ liệu khảo sát tỷ lệ. Nhấn nút 'Chạy khảo sát tỷ lệ (5-Fold CV)' để tạo phân tích.")
+        render_callout("Chưa có dữ liệu khảo sát tỷ lệ", "Nhấn nút <b>Chạy khảo sát tỷ lệ (5-Fold CV)</b> để tạo phân tích.", variant="info")
 
-    # 3. Decision Threshold Tuning after Resampling
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">3. Tối ưu ngưỡng quyết định (Threshold Tuning) sau Resampling</span>
-            <span class="chart-caption">Resampling làm dịch chuyển xác suất tiên nghiệm — điều chỉnh ngưỡng giúp cân bằng Recall &amp; Precision</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+
+def _render_deep_subtab_threshold_and_cost():
+    """Sub-tab 2: Threshold Tuning + Prior Shift + Cost-Sensitive dark interactive charts."""
+    render_chart_header(
+        "Tối ưu ngưỡng quyết định (Threshold Tuning) sau Resampling",
+        "Đường đứt nét đánh dấu ngưỡng mặc định 0.50 — Resampling dịch chuyển ngưỡng tối ưu",
     )
 
     if THRESHOLD_STUDY_FILE.exists():
         th_df = _read_csv_cached(str(THRESHOLD_STUDY_FILE), _file_mtime(THRESHOLD_STUDY_FILE))
+        default_rule = alt.Chart(pd.DataFrame({"x": [0.50]})).mark_rule(strokeDash=[4, 4], color="#94a3b8", strokeWidth=1.3).encode(x="x:Q")
+
         th_c1, th_c2 = st.columns(2, gap="large")
         with th_c1:
             f1_th_chart = (
@@ -2242,11 +2870,11 @@ def render_deep_dive_tab(df: pd.DataFrame):
                 .encode(
                     x=alt.X("threshold:Q", title="Ngưỡng quyết định (Threshold)"),
                     y=alt.Y("f1_score:Q", title="F1-Score", scale=alt.Scale(domain=[0, 1.02])),
-                    color=alt.Color("method:N", title="Phương pháp"),
+                    color=alt.Color("method:N", title="Phương pháp", scale=alt.Scale(range=FINTECH_PALETTE)),
                     tooltip=["method", "threshold", alt.Tooltip("f1_score:Q", format=".4f"), alt.Tooltip("recall:Q", format=".4f")],
                 )
             )
-            st.altair_chart(style_altair(f1_th_chart, height=250), use_container_width=True)
+            st.altair_chart(style_altair(f1_th_chart + default_rule, height=265), use_container_width=True)
         with th_c2:
             rec_th_chart = (
                 alt.Chart(th_df)
@@ -2254,46 +2882,108 @@ def render_deep_dive_tab(df: pd.DataFrame):
                 .encode(
                     x=alt.X("threshold:Q", title="Ngưỡng quyết định (Threshold)"),
                     y=alt.Y("recall:Q", title="Recall", scale=alt.Scale(domain=[0, 1.02])),
-                    color=alt.Color("method:N", title="Phương pháp"),
+                    color=alt.Color("method:N", title="Phương pháp", scale=alt.Scale(range=FINTECH_PALETTE)),
                     tooltip=["method", "threshold", alt.Tooltip("recall:Q", format=".4f"), alt.Tooltip("precision:Q", format=".4f")],
                 )
             )
-            st.altair_chart(style_altair(rec_th_chart, height=250), use_container_width=True)
+            st.altair_chart(style_altair(rec_th_chart + default_rule, height=265), use_container_width=True)
     else:
-        st.info("Chạy Benchmark ở tab 'Thực nghiệm Imbalanced-learn' để sinh dữ liệu phân tích ngưỡng.")
+        render_callout("Chưa có dữ liệu Threshold Tuning", "Chạy Benchmark ở tab <b>02 · Thực nghiệm Imbalanced-learn</b> để sinh dữ liệu phân tích ngưỡng.", variant="info")
 
-    # 4. Prior Shift, Calibration & Cost-Sensitive (Amount)
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">4. Dịch chuyển Xác suất (Prior Shift), Calibration &amp; Chi phí Tiền (Amount)</span>
-            <span class="chart-caption">Resampling đẩy P(Fraud) trung bình tăng mạnh (RUS/SMOTE) khiến ngưỡng tối ưu dịch lên &amp; ảnh hưởng thiệt hại thực tế ($)</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_chart_header(
+        "Dịch chuyển Xác suất (Prior Shift) & Chi phí Tài chính (Amount)",
+        "Tổng hợp chi phí gian lận bỏ sót + chi phí xác minh cảnh báo giả ($10/FP)",
+        margin_top=18,
     )
+    metrics_df, _ = get_best_model_summary()
+    if metrics_df is not None and {"fraud_amount_missed", "fp_verification_cost", "total_financial_cost", "prior_shift_ratio"}.issubset(metrics_df.columns):
+        label_col = "resampler_display" if "resampler_display" in metrics_df.columns else "model"
+        cc1, cc2 = st.columns(2, gap="large")
+        with cc1:
+            cost_melt = metrics_df[[label_col, "fraud_amount_missed", "fp_verification_cost", "total_financial_cost"]].melt(
+                id_vars=[label_col, "total_financial_cost"],
+                value_vars=["fraud_amount_missed", "fp_verification_cost"],
+                var_name="CostType",
+                value_name="AmountUSD",
+            )
+            cost_melt["CostLabel"] = cost_melt["CostType"].map({
+                "fraud_amount_missed": "Thiệt hại bỏ sót (FN)",
+                "fp_verification_cost": "Chi phí xác minh (FP)",
+            })
+            cost_chart = (
+                alt.Chart(cost_melt)
+                .mark_bar(cornerRadius=2, height=19)
+                .encode(
+                    x=alt.X("sum(AmountUSD):Q", title="Tổng chi phí tài chính ($)"),
+                    y=alt.Y(f"{label_col}:N", title="", sort=alt.EncodingSortField(field="total_financial_cost", order="ascending")),
+                    color=alt.Color(
+                        "CostLabel:N",
+                        title="Loại chi phí",
+                        scale=alt.Scale(
+                            domain=["Thiệt hại bỏ sót (FN)", "Chi phí xác minh (FP)"],
+                            range=["#f87171", "#fbbf24"],
+                        ),
+                    ),
+                    tooltip=[
+                        alt.Tooltip(f"{label_col}:N", title="Phương pháp"),
+                        alt.Tooltip("CostLabel:N", title="Thành phần"),
+                        alt.Tooltip("AmountUSD:Q", format="$.2f", title="Chi phí"),
+                        alt.Tooltip("total_financial_cost:Q", format="$.2f", title="Tổng chi phí"),
+                    ],
+                )
+            )
+            st.altair_chart(style_altair(cost_chart, height=285), use_container_width=True)
+
+        with cc2:
+            shift_df = metrics_df[[label_col, "prior_shift_ratio", "mean_pred_prob", "brier_score"]].copy()
+            shift_df["_severity"] = np.where(
+                shift_df["prior_shift_ratio"] >= 5.0,
+                "Dịch chuyển mạnh (>= 5x)",
+                np.where(shift_df["prior_shift_ratio"] >= 1.5, "Dịch chuyển vừa", "Ổn định (~1x)"),
+            )
+            shift_bars = (
+                alt.Chart(shift_df)
+                .mark_bar(cornerRadius=3, height=19)
+                .encode(
+                    x=alt.X("prior_shift_ratio:Q", title="Hệ số dịch chuyển Prior Shift (symlog)", scale=alt.Scale(type="symlog")),
+                    y=alt.Y(f"{label_col}:N", title="", sort="-x"),
+                    color=alt.Color(
+                        "_severity:N",
+                        title="Mức độ lệch",
+                        scale=alt.Scale(
+                            domain=["Dịch chuyển mạnh (>= 5x)", "Dịch chuyển vừa", "Ổn định (~1x)"],
+                            range=["#f87171", "#fbbf24", "#34d399"],
+                        ),
+                    ),
+                    tooltip=[
+                        alt.Tooltip(f"{label_col}:N", title="Phương pháp"),
+                        alt.Tooltip("prior_shift_ratio:Q", format=".2f", title="Prior Shift (x)"),
+                        alt.Tooltip("mean_pred_prob:Q", format=".5f", title="Mean P(Fraud)"),
+                        alt.Tooltip("brier_score:Q", format=".5f", title="Brier Score"),
+                    ],
+                )
+            )
+            shift_rule = alt.Chart(pd.DataFrame({"x": [1.0]})).mark_rule(strokeDash=[4, 4], color="#94a3b8").encode(x="x:Q")
+            st.altair_chart(style_altair(shift_bars + shift_rule, height=285), use_container_width=True)
+
     cal_fig = FIGURES_DIR / "calibration_prior_shift.png"
     cost_fig = FIGURES_DIR / "cost_sensitive_comparison.png"
     if cal_fig.exists() or cost_fig.exists():
-        cc1, cc2 = st.columns(2, gap="large")
-        with cc1:
-            if cal_fig.exists():
-                st.image(str(cal_fig), use_container_width=True)
-        with cc2:
-            if cost_fig.exists():
-                st.image(str(cost_fig), use_container_width=True)
-    else:
-        st.info("Chạy Benchmark để sinh biểu đồ Calibration & Chi phí tài chính theo Amount.")
+        with st.expander("Xem biểu đồ tĩnh Calibration & Cost-Sensitive (High-DPI Thesis Figures)", expanded=False):
+            fc1, fc2 = st.columns(2, gap="large")
+            with fc1:
+                if cal_fig.exists():
+                    render_figure_stage(cal_fig, "Calibration & Prior Shift", "calibration_prior_shift.png")
+            with fc2:
+                if cost_fig.exists():
+                    render_figure_stage(cost_fig, "Cost-Sensitive Comparison", "cost_sensitive_comparison.png")
 
-    # 5. k_neighbors Sensitivity Study (3, 5, 7)
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">5. Khảo sát tham số k_neighbors (3, 5, 7) trên tập cực ít mẫu</span>
-            <span class="chart-caption">Kiểm tra độ nhạy của SMOTE, Borderline-SMOTE và ADASYN khi mỗi fold chỉ có ~28 ca Fraud gốc</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+
+def _render_deep_subtab_k_and_features(df: pd.DataFrame):
+    """Sub-tab 3: k_neighbors sensitivity + Feature Importance heatmap & Spearman rho."""
+    render_chart_header(
+        "Khảo sát tham số k_neighbors (3, 5, 7) trên tập cực ít mẫu",
+        "Kiểm tra độ nhạy của SMOTE, Borderline-SMOTE và ADASYN khi mỗi fold chỉ có ~28 ca Fraud gốc",
     )
     if st.button("Chạy khảo sát k_neighbors (3, 5, 7)", key="deep_run_k_btn"):
         with st.spinner("Đang chạy 5-Fold CV qua k_neighbors = 3, 5, 7..."):
@@ -2302,66 +2992,233 @@ def render_deep_dive_tab(df: pd.DataFrame):
             run_k_neighbors_study(X_full=X_full, y_full=y_full, classifier_name=DEFAULT_CLASSIFIER)
             st.rerun()
 
-    k_fig = FIGURES_DIR / "k_neighbors_sensitivity.png"
     if K_NEIGHBORS_STUDY_FILE.exists():
-        if k_fig.exists():
-            st.image(str(k_fig), use_container_width=True)
         k_df = _read_csv_cached(str(K_NEIGHBORS_STUDY_FILE), _file_mtime(K_NEIGHBORS_STUDY_FILE))
-        st.dataframe(k_df, use_container_width=True, height=240)
-    else:
-        st.info("Chưa có dữ liệu khảo sát k_neighbors. Nhấn nút trên hoặc chạy `python main.py --k-study`.")
+        k_metric = st.selectbox(
+            "Chỉ số khảo sát k_neighbors:",
+            ["pr_auc", "f1_score", "recall", "precision"],
+            key="deep_k_metric",
+            format_func=lambda m: {"pr_auc": "PR-AUC", "f1_score": "F1-Score", "recall": "Recall", "precision": "Precision"}[m],
+        )
+        k_chart = (
+            alt.Chart(k_df)
+            .mark_line(point=alt.OverlayMarkDef(size=75), strokeWidth=2.3)
+            .encode(
+                x=alt.X("k_neighbors:O", title="Tham số k_neighbors"),
+                y=alt.Y(f"{k_metric}:Q", title=k_metric.upper(), scale=alt.Scale(zero=False)),
+                color=alt.Color("resampler_display:N", title="Phương pháp", scale=alt.Scale(range=FINTECH_PALETTE)),
+                tooltip=[
+                    alt.Tooltip("resampler_display:N", title="Phương pháp"),
+                    alt.Tooltip("k_neighbors:O", title="k_neighbors"),
+                    alt.Tooltip("pr_auc:Q", format=".4f", title="PR-AUC"),
+                    alt.Tooltip("f1_score:Q", format=".4f", title="F1-Score"),
+                    alt.Tooltip("recall:Q", format=".4f", title="Recall"),
+                ],
+            )
+        )
+        st.altair_chart(style_altair(k_chart, height=245), use_container_width=True)
 
-    # 6. Error Analysis of Missed Frauds (FN)
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">6. Phân tích Lỗi các ca Gian lận bị bỏ sót (FN Error Analysis)</span>
-            <span class="chart-caption">Lý giải vì sao ~4 ca Fraud khó không thể bắt được nếu không đánh đổi Precision (Overlap với Class 0 vs Outlier)</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    fn_fig = FIGURES_DIR / "fn_error_analysis.png"
-    if FN_ERROR_ANALYSIS_FILE.exists():
-        if fn_fig.exists():
-            st.image(str(fn_fig), use_container_width=True)
-        fn_df = _read_csv_cached(str(FN_ERROR_ANALYSIS_FILE), _file_mtime(FN_ERROR_ANALYSIS_FILE))
-        st.dataframe(fn_df, use_container_width=True, height=280)
-    else:
-        st.info("Chạy Benchmark ở chế độ CV để tạo phân tích chi tiết các ca False Negative.")
+        k_clean = k_df[["resampler_display", "k_neighbors", "sampling_strategy", "recall", "f1_score", "pr_auc", "precision"]].rename(
+            columns={
+                "resampler_display": "Phương pháp",
+                "k_neighbors": "k",
+                "sampling_strategy": "Tỷ lệ",
+                "recall": "Recall",
+                "f1_score": "F1-score",
+                "pr_auc": "PR-AUC",
+                "precision": "Precision",
+            }
+        )
+        st.dataframe(k_clean, use_container_width=True, height=225, hide_index=True)
 
-    # 7. Feature Importance Before vs After Resampling
-    st.markdown(
-        """
-        <div class="chart-header" style="margin-top: 22px;">
-            <span class="chart-title">7. Ảnh hưởng của Resampling lên Độ quan trọng Đặc trưng (Feature Importance)</span>
-            <span class="chart-caption">So sánh thứ hạng đặc trưng của Random Forest và độ tương quan Spearman ρ so với Baseline</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
+        k_fig = FIGURES_DIR / "k_neighbors_sensitivity.png"
+        if k_fig.exists():
+            with st.expander("Xem biểu đồ tĩnh k_neighbors (High-DPI Thesis Figure)", expanded=False):
+                render_figure_stage(k_fig, "k_neighbors Sensitivity", "k_neighbors_sensitivity.png")
+    else:
+        render_callout("Chưa có dữ liệu khảo sát k_neighbors", "Nhấn nút ở trên hoặc chạy <code>python main.py --k-study</code>.", variant="info")
+
+    render_chart_header(
+        "Ảnh hưởng của Resampling lên Độ quan trọng Đặc trưng (Feature Importance)",
+        "Tương quan hạng Spearman ρ so với Baseline & Heatmap Top-10 đặc trưng",
+        margin_top=18,
     )
-    fi_fig = FIGURES_DIR / "feature_importance_comparison.png"
     if FEATURE_IMPORTANCE_FILE.exists():
-        if fi_fig.exists():
-            st.image(str(fi_fig), use_container_width=True)
         fi_df = _read_csv_cached(str(FEATURE_IMPORTANCE_FILE), _file_mtime(FEATURE_IMPORTANCE_FILE))
-        rho_summary = (
-            fi_df[["resampler_display", "spearman_vs_baseline"]]
-            .drop_duplicates()
-            .rename(columns={"resampler_display": "Phương pháp", "spearman_vs_baseline": "Tương quan Spearman (ρ vs Baseline)"})
+        rho_summary = fi_df[["resampler_display", "spearman_vs_baseline"]].drop_duplicates()
+
+        # Render Spearman rho stability strip
+        rho_items_html = []
+        for _, r_row in rho_summary.iterrows():
+            rho_val = float(r_row["spearman_vs_baseline"])
+            val_color = "var(--color-legit)" if rho_val >= 0.85 else ("var(--p-accent)" if rho_val >= 0.80 else "var(--color-warn)")
+            rho_items_html.append(
+                f'<div class="kpi-item">'
+                f'<div class="kpi-label">{r_row["resampler_display"]}</div>'
+                f'<div class="kpi-value" style="font-size: 19px; color: {val_color};">ρ = {rho_val:.4f}</div>'
+                f'<div class="kpi-sub">Spearman vs Baseline</div>'
+                f'</div>'
+            )
+        n_cols_rho = max(len(rho_items_html), 1)
+        render_html(
+            f'<div class="kpi-strip" style="grid-template-columns: repeat({n_cols_rho}, 1fr);">{"".join(rho_items_html)}</div>'
         )
-        top_table = (
-            fi_df[fi_df["rank"] <= 5]
-            .pivot(index="feature", columns="resampler_display", values="importance")
-            .fillna(0.0)
+
+        # Top-10 features by Baseline importance
+        base_fi = fi_df[fi_df["resampler"] == "none"].sort_values("importance", ascending=False)
+        top_feats = base_fi["feature"].head(10).tolist() if not base_fi.empty else fi_df["feature"].unique()[:10].tolist()
+        heat_df = fi_df[fi_df["feature"].isin(top_feats)].copy()
+        heat_df["imp_txt"] = heat_df["importance"].map(lambda v: f"{v:.3f}")
+
+        heat_rect = (
+            alt.Chart(heat_df)
+            .mark_rect(cornerRadius=2)
+            .encode(
+                x=alt.X("resampler_display:N", title="Phương pháp Resampling"),
+                y=alt.Y("feature:N", title="Đặc trưng PCA", sort=top_feats),
+                color=alt.Color("importance:Q", title="Importance", scale=alt.Scale(scheme="tealblues")),
+                tooltip=[
+                    alt.Tooltip("feature:N", title="Đặc trưng"),
+                    alt.Tooltip("resampler_display:N", title="Phương pháp"),
+                    alt.Tooltip("importance:Q", format=".4f", title="Importance"),
+                    alt.Tooltip("rank:Q", title="Hạng"),
+                ],
+            )
         )
-        fi_c1, fi_c2 = st.columns([0.9, 1.4], gap="large")
-        with fi_c1:
-            st.dataframe(rho_summary, use_container_width=True, height=220)
-        with fi_c2:
-            st.dataframe(top_table.style.format("{:.4f}"), use_container_width=True, height=220)
+        heat_txt = (
+            alt.Chart(heat_df)
+            .mark_text(font="JetBrains Mono, monospace", fontSize=10.5)
+            .encode(
+                x="resampler_display:N",
+                y=alt.Y("feature:N", sort=top_feats),
+                text="imp_txt:N",
+                color=alt.condition(alt.datum.importance > 0.11, alt.value("#080b12"), alt.value("#eef2f7")),
+            )
+        )
+        st.altair_chart(style_altair(heat_rect + heat_txt, height=320), use_container_width=True)
+
+        fi_fig = FIGURES_DIR / "feature_importance_comparison.png"
+        if fi_fig.exists():
+            with st.expander("Xem biểu đồ tĩnh Feature Importance (High-DPI Thesis Figure)", expanded=False):
+                render_figure_stage(fi_fig, "Feature Importance Comparison", "feature_importance_comparison.png")
     else:
-        st.info("Chạy Benchmark (`--run-all`) để sinh phân tích độ quan trọng đặc trưng trước/sau Resampling.")
+        render_callout("Chưa có dữ liệu Feature Importance", "Chạy Benchmark (<code>--run-all</code>) để sinh phân tích độ quan trọng đặc trưng.", variant="info")
+
+
+def _render_deep_subtab_fn_errors():
+    """Sub-tab 4: False Negative Error Analysis with interactive scatter + KPI strip."""
+    render_chart_header(
+        "Phân tích Lỗi các ca Gian lận bị bỏ sót (FN Error Analysis)",
+        "Đường chéo y = x phân định vùng gần Class 0 (Overlap) vs vùng gần cụm Fraud",
+    )
+    if not FN_ERROR_ANALYSIS_FILE.exists():
+        render_callout("Chưa có dữ liệu phân tích FN", "Chạy Benchmark ở chế độ CV để tạo phân tích chi tiết các ca False Negative.", variant="info")
+        return
+
+    fn_df = _read_csv_cached(str(FN_ERROR_ANALYSIS_FILE), _file_mtime(FN_ERROR_ANALYSIS_FILE))
+    n_cases = len(fn_df)
+    n_hard_overlap = int((fn_df["missed_count"] >= 8).sum()) if "missed_count" in fn_df.columns else 0
+    diag_series = fn_df["error_diagnosis"].astype(str) if "error_diagnosis" in fn_df.columns else pd.Series(dtype=str)
+    n_borderline = int(diag_series.str.contains("Borderline|Vùng biên", case=False, regex=True).sum())
+    n_outlier = int(diag_series.str.contains("Outlier", case=False, regex=True).sum())
+
+    render_html(
+        f"""
+        <div class="kpi-strip" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="kpi-item">
+                <div class="kpi-label">{ICON_DATABASE}<span>Tổng ca Fraud phân tích</span></div>
+                <div class="kpi-value">{n_cases}</div>
+                <div class="kpi-sub">Toàn bộ ca Fraud trong tập mẫu</div>
+            </div>
+            <div class="kpi-item kpi-item--alert">
+                <div class="kpi-label">{ICON_ALERT}<span>Hard Overlap (Bỏ sót ≥ 8/9)</span></div>
+                <div class="kpi-value" style="color: var(--color-fraud);">{n_hard_overlap}</div>
+                <div class="kpi-sub">Lẫn sâu vào cụm Class 0</div>
+            </div>
+            <div class="kpi-item">
+                <div class="kpi-label">{ICON_ACTIVITY}<span>Vùng biên (Borderline)</span></div>
+                <div class="kpi-value" style="color: var(--color-warn);">{n_borderline}</div>
+                <div class="kpi-sub">Nằm sát ranh giới hai lớp</div>
+            </div>
+            <div class="kpi-item">
+                <div class="kpi-label">{ICON_TARGET}<span>Outlier / Cô lập</span></div>
+                <div class="kpi-value" style="color: var(--p-accent);">{n_outlier}</div>
+                <div class="kpi-sub">Xa cả cụm Fraud lẫn Normal</div>
+            </div>
+        </div>
+        """
+    )
+
+    if {"nearest_normal_dist", "nearest_fraud_dist", "error_diagnosis", "missed_count"}.issubset(fn_df.columns):
+        plot_fn = fn_df.copy()
+        plot_fn["_size"] = plot_fn["missed_count"] + 1
+        max_d = float(max(plot_fn["nearest_normal_dist"].max(), plot_fn["nearest_fraud_dist"].max(), 10.0))
+        min_d = float(max(min(plot_fn["nearest_normal_dist"].min(), plot_fn["nearest_fraud_dist"].min(), 0.5), 0.2))
+        diag_line = (
+            alt.Chart(pd.DataFrame({"x": [min_d, max_d], "y": [min_d, max_d]}))
+            .mark_line(strokeDash=[5, 4], color="#94a3b8", strokeWidth=1.4)
+            .encode(x="x:Q", y="y:Q")
+        )
+        fn_scatter = (
+            alt.Chart(plot_fn)
+            .mark_circle(opacity=0.88, stroke="#080b12", strokeWidth=1)
+            .encode(
+                x=alt.X("nearest_normal_dist:Q", title="Khoảng cách tới Normal gần nhất (symlog)", scale=alt.Scale(type="symlog")),
+                y=alt.Y("nearest_fraud_dist:Q", title="Khoảng cách tới Fraud gần nhất (symlog)", scale=alt.Scale(type="symlog")),
+                color=alt.Color("error_diagnosis:N", title="Chẩn đoán lỗi", scale=alt.Scale(range=FINTECH_PALETTE)),
+                size=alt.Size("_size:Q", title="Số PP bỏ sót", scale=alt.Scale(range=[55, 340]), legend=None),
+                tooltip=[
+                    alt.Tooltip("tx_index:Q", title="Index"),
+                    alt.Tooltip("Amount:Q", format="$.2f", title="Amount"),
+                    alt.Tooltip("mean_fraud_prob:Q", format=".4f", title="Mean P(Fraud)"),
+                    alt.Tooltip("missed_count:Q", title="Số PP bỏ sót"),
+                    alt.Tooltip("error_diagnosis:N", title="Chẩn đoán"),
+                ],
+            )
+        )
+        st.altair_chart(style_altair(diag_line + fn_scatter, height=310), use_container_width=True)
+
+    st.dataframe(
+        fn_df,
+        use_container_width=True,
+        height=280,
+        hide_index=True,
+        column_config={
+            "Amount": st.column_config.NumberColumn("Amount ($)", format="$%.2f"),
+            "mean_fraud_prob": st.column_config.ProgressColumn("Mean P(Fraud)", min_value=0.0, max_value=1.0, format="%.4f"),
+            "missed_count": st.column_config.NumberColumn("Bỏ sót", format="%d"),
+        },
+    )
+
+    fn_fig = FIGURES_DIR / "fn_error_analysis.png"
+    if fn_fig.exists():
+        with st.expander("Xem biểu đồ tĩnh Phân tích lỗi FN (High-DPI Thesis Figure)", expanded=False):
+            render_figure_stage(fn_fig, "False Negative Error Analysis", "fn_error_analysis.png")
+
+
+def render_deep_dive_tab(df: pd.DataFrame):
+    """Deep-dive tab organized into 4 clean underline sub-tabs with dark interactive Altair charts."""
+    render_section_meta(
+        "03 · PHÂN TÍCH CHUYÊN SÂU XỬ LÝ MẤT CÂN BẰNG",
+        "Cơ chế Resampling, Độ nhạy Tỷ lệ & Phân tích Lỗi chuyên sâu",
+        "Quan sát trực tiếp cách Imbalanced-learn biến đổi không gian mẫu Train, ảnh hưởng tỷ lệ, chi phí tài chính, k_neighbors và nguyên nhân bỏ sót FN.",
+    )
+
+    sub_t1, sub_t2, sub_t3, sub_t4 = st.tabs([
+        "Không gian mẫu & Tỷ lệ",
+        "Ngưỡng & Chi phí tài chính",
+        "k_neighbors & Đặc trưng",
+        "Phân tích lỗi bỏ sót (FN)",
+    ])
+
+    with sub_t1:
+        _render_deep_subtab_geometry_and_ratio(df)
+    with sub_t2:
+        _render_deep_subtab_threshold_and_cost()
+    with sub_t3:
+        _render_deep_subtab_k_and_features(df)
+    with sub_t4:
+        _render_deep_subtab_fn_errors()
 
 
 def _apply_inference_preset(row_dict: dict, amount_override: float | None = None, time_override: float | None = None):
@@ -2394,6 +3251,7 @@ def _get_inference_presets(df: pd.DataFrame) -> dict:
     }
 
 
+@st.fragment
 def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_th: float):
     """Render live single-transaction inference inputs and verdict inside a fragment."""
     presets = _get_inference_presets(df)
@@ -2404,15 +3262,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
     left_col, right_col = st.columns([1.1, 1.0], gap="large")
 
     with left_col:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Tham số giao dịch đầu vào</span>
-                <span class="chart-caption">Kịch bản mẫu &amp; thông số</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_chart_header("Tham số giao dịch đầu vào", "Kịch bản mẫu & thông số")
 
         p_col1, p_col2, p_col3 = st.columns(3)
         with p_col1:
@@ -2469,15 +3319,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
                 args=("inf_threshold_slider", rec_th),
             )
 
-        st.markdown(
-            """
-            <div class="chart-header" style="margin-top: 8px;">
-                <span class="chart-title">Tín hiệu ẩn trọng yếu (PCA)</span>
-                <span class="chart-caption">Các thành phần nhạy cảm nhất</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_chart_header("Tín hiệu ẩn trọng yếu (PCA)", "Các thành phần nhạy cảm nhất", margin_top=8)
 
         pca_inputs = {}
         s1, s2, s3, s4 = st.columns(4)
@@ -2501,15 +3343,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
         st.button("Đánh giá lại giao dịch", type="primary", use_container_width=True, key="inf_re_eval_btn")
 
     with right_col:
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Kết quả thẩm định rủi ro</span>
-                <span class="chart-caption">Phản hồi từ mô hình đang nạp</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_chart_header("Kết quả thẩm định rủi ro", "Phản hồi từ mô hình đang nạp")
 
         record = {"Time": tx_time}
         record.update(pca_inputs)
@@ -2526,27 +3360,27 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
         threshold_pct = threshold * 100.0
 
         if is_fraud:
-            status_badge = '<span class="badge-status badge-fraud"><span style="width:7px;height:7px;border-radius:50%;background-color:#f87171;"></span>CHẶN GIAO DỊCH (GIAN LẬN)</span>'
+            status_badge = '<span class="badge-status badge-fraud"><span class="status-dot" style="background-color:#f87171;"></span>CHẶN GIAO DỊCH (GIAN LẬN)</span>'
             status_text_color = "var(--color-fraud)"
             bar_color = "#f87171"
             directive = "Phát hiện độ lệch nghiêm trọng tại các thành phần PCA đặc trưng. Khuyến nghị chặn tức thời và yêu cầu xác thực sinh trắc học."
         elif prob >= max(0.25, threshold * 0.6):
-            status_badge = '<span class="badge-status badge-warn"><span style="width:7px;height:7px;border-radius:50%;background-color:#fbbf24;"></span>XEM XÉT (NGHI NGỜ)</span>'
+            status_badge = '<span class="badge-status badge-warn"><span class="status-dot" style="background-color:#fbbf24;"></span>XEM XÉT (NGHI NGỜ)</span>'
             status_text_color = "var(--color-warn)"
             bar_color = "#fbbf24"
             directive = "Xác suất tiệm cận ngưỡng cảnh báo. Khuyến nghị kích hoạt bước xác thực bổ sung 3D-Secure 2.0 (OTP)."
         else:
-            status_badge = '<span class="badge-status badge-legit"><span style="width:7px;height:7px;border-radius:50%;background-color:#34d399;"></span>PHÊ DUYỆT (HỢP LỆ)</span>'
+            status_badge = '<span class="badge-status badge-legit"><span class="status-dot" style="background-color:#34d399;"></span>PHÊ DUYỆT (HỢP LỆ)</span>'
             status_text_color = "var(--color-legit)"
             bar_color = "#34d399"
             directive = "Giao dịch nằm trong vùng phân bố thông thường. Cho phép thông qua tự động."
 
-        st.markdown(
+        render_html(
             f"""
-            <div class="verdict-panel">
+            <div class="verdict-panel" style="border-top: 3px solid {bar_color};">
                 <div class="verdict-header">
                     {status_badge}
-                    <span class="mono-num" style="font-size:12.5px; color:var(--p-muted);">Độ trễ: {latency_ms:.2f} ms</span>
+                    <span class="mono-num" style="font-size:12px; color:var(--p-muted);">Độ trễ: {latency_ms:.2f} ms</span>
                 </div>
                 <div class="verdict-prob-label">Xác suất gian lận ước tính</div>
                 <div class="verdict-prob-value" style="color: {status_text_color};">{prob_pct:.2f}%</div>
@@ -2562,30 +3396,28 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
                 <table class="kv-table" style="margin-bottom: 6px;">
                     <tr><td class="kv-key">Ngưỡng quyết định</td><td class="kv-val">{threshold:.2f}</td></tr>
                     <tr><td class="kv-key">Giá trị giao dịch</td><td class="kv-val">${tx_amount:,.2f}</td></tr>
-                    <tr><td class="kv-key">Độ lệch tín hiệu V14 / V12</td><td class="kv-val">{pca_inputs['V14']:.3f} / {pca_inputs['V12']:.3f}</td></tr>
+                    <tr><td class="kv-key">Tín hiệu V14 / V12</td><td class="kv-val">{pca_inputs['V14']:.3f} / {pca_inputs['V12']:.3f}</td></tr>
                 </table>
                 <div class="verdict-directive">{directive}</div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         drivers_df = _compute_local_risk_drivers(df, preprocessor, model, tx_scaled)
         if not drivers_df.empty:
-            st.markdown(
-                """
-                <div class="chart-header" style="margin-top: 14px;">
-                    <span class="chart-title">Giải thích tín hiệu rủi ro cục bộ (Local Risk Drivers)</span>
-                    <span class="chart-caption">Top-8 đặc trưng đóng góp (|Z-score vs Class 0| × Feature Importance)</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
+            render_chart_header(
+                "Giải thích tín hiệu rủi ro cục bộ (Local Risk Drivers)",
+                "Top-8 đặc trưng đóng góp (|Z-score vs Class 0| × Importance)",
+                margin_top=14,
             )
-            driver_chart = (
-                alt.Chart(drivers_df)
+            drivers_plot = drivers_df.copy()
+            drivers_plot["_pct_lbl"] = drivers_plot["ContributionPct"].map(lambda v: f"{v:.1f}%")
+            max_contrib = float(drivers_plot["ContributionPct"].max()) if not drivers_plot.empty else 50.0
+            driver_bars = (
+                alt.Chart(drivers_plot)
                 .mark_bar(cornerRadius=3, height=16)
                 .encode(
-                    x=alt.X("ContributionPct:Q", title="Tỷ trọng đóng góp (%)"),
+                    x=alt.X("ContributionPct:Q", title="Tỷ trọng đóng góp (%)", scale=alt.Scale(domain=[0, max(max_contrib * 1.18, 10.0)])),
                     y=alt.Y("Feature:N", title="", sort="-x"),
                     color=alt.Color(
                         "Direction:N",
@@ -2603,26 +3435,30 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
                     ],
                 )
             )
-            st.altair_chart(style_altair(driver_chart, height=220), use_container_width=True)
+            driver_txt = (
+                alt.Chart(drivers_plot)
+                .mark_text(align="left", dx=5, color="#eef2f7", font="JetBrains Mono, monospace", fontSize=11)
+                .encode(
+                    x="ContributionPct:Q",
+                    y=alt.Y("Feature:N", sort="-x"),
+                    text="_pct_lbl:N",
+                )
+            )
+            st.altair_chart(style_altair(driver_bars + driver_txt, height=230), use_container_width=True)
 
 
 def render_inference_tab(df: pd.DataFrame):
     """Live inference tab with persistent session_state presets and real latency measurement."""
-    st.markdown(
-        """
-        <div class="section-meta">
-            <div class="section-label">Giám sát trực tiếp (Live Inference)</div>
-            <h2 class="section-title">Chấm điểm rủi ro giao dịch theo thời gian thực</h2>
-            <p class="section-desc">Nạp nhanh kịch bản mẫu hoặc hiệu chỉnh vector PCA để quan sát phản hồi xác suất và ngưỡng ra quyết định.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_section_meta(
+        "04A · GIÁM SÁT TRỰC TIẾP (LIVE INFERENCE)",
+        "Chấm điểm rủi ro giao dịch theo thời gian thực",
+        "Nạp nhanh kịch bản mẫu hoặc hiệu chỉnh vector PCA để quan sát phản hồi xác suất và ngưỡng ra quyết định.",
     )
 
     preprocessor, model = load_artifacts()
 
     if preprocessor is None or model is None:
-        st.warning("Chưa tìm thấy pipeline đã huấn luyện. Hệ thống sẽ khởi tạo nhanh baseline...")
+        render_callout("Chưa tìm thấy pipeline đã huấn luyện", "Hệ thống đang khởi tạo nhanh baseline...", variant="warn", icon_svg=ICON_ALERT)
         with st.spinner("Đang chuẩn bị mô hình..."):
             X_train, X_test, y_train, y_test, prep = prepare_train_test_split(df)
             prep.save()
@@ -2681,8 +3517,9 @@ def _score_fallback_sample_df(
     return batch_df, probs
 
 
+@st.fragment
 def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_batch_th: float):
-    """Render batch upload, cached scoring, threshold slicing, and CSV export inside a fragment."""
+    """Render batch upload, cached scoring, risk histogram, threshold slicing, and CSV export."""
     b1, b2 = st.columns([2.4, 1.0], gap="medium")
     with b1:
         uploaded_file = st.file_uploader(
@@ -2730,50 +3567,71 @@ def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_ba
 
         results_df = batch_df.copy()
         results_df["Probability"] = np.round(probs, 4)
-        results_df["Risk (%)"] = np.round(probs * 100, 2)
+        results_df["Risk (%)"] = np.round(probs * 100.0, 2)
         results_df["Status"] = np.where(preds == 1, "Gian lận", "Hợp lệ")
 
         n_flagged = int(preds.sum())
         total_vol = results_df["Amount"].sum()
         risk_vol = results_df.loc[preds == 1, "Amount"].sum()
 
-        st.markdown(
+        render_html(
             f"""
             <div class="kpi-strip" style="grid-template-columns: repeat(4, 1fr); margin-top: 14px;">
                 <div class="kpi-item">
-                    <div class="kpi-label">Tổng giao dịch quét</div>
+                    <div class="kpi-label">{ICON_DATABASE}<span>Tổng giao dịch quét</span></div>
                     <div class="kpi-value">{len(batch_df):,}</div>
                     <div class="kpi-sub">Ngưỡng: {batch_threshold:.2f}</div>
                 </div>
-                <div class="kpi-item">
-                    <div class="kpi-label">Giao dịch bị gắn cờ</div>
+                <div class="kpi-item kpi-item--alert">
+                    <div class="kpi-label">{ICON_ALERT}<span>Giao dịch bị gắn cờ</span></div>
                     <div class="kpi-value" style="color: var(--color-fraud);">{n_flagged:,}</div>
                     <div class="kpi-sub">{n_flagged/max(len(batch_df), 1)*100:.2f}% tổng lô</div>
                 </div>
                 <div class="kpi-item">
-                    <div class="kpi-label">Giá trị rủi ro chặn được</div>
+                    <div class="kpi-label">{ICON_SHIELD}<span>Giá trị rủi ro chặn được</span></div>
                     <div class="kpi-value" style="color: var(--color-warn);">${risk_vol:,.2f}</div>
                     <div class="kpi-sub">Tổng tiền gắn cờ</div>
                 </div>
                 <div class="kpi-item">
-                    <div class="kpi-label">Tổng giá trị lô</div>
+                    <div class="kpi-label">{ICON_ACTIVITY}<span>Tổng giá trị lô</span></div>
                     <div class="kpi-value">${total_vol:,.2f}</div>
                     <div class="kpi-sub">Quy mô giao dịch</div>
                 </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
-        st.markdown(
-            """
-            <div class="chart-header">
-                <span class="chart-title">Danh sách kết quả kiểm toán</span>
-                <span class="chart-caption">Lọc theo phân loại rủi ro</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        # Interactive Batch Risk Probability Histogram
+        render_chart_header(
+            "Phân bố xác suất rủi ro toàn lô (%)",
+            f"Đường đứt nét tại ngưỡng cắt {batch_threshold * 100:.0f}%",
         )
+        hist_df = pd.DataFrame({
+            "RiskPct": probs * 100.0,
+            "Segment": np.where(preds == 1, "Bị gắn cờ (Gian lận)", "Hợp lệ"),
+        })
+        hist_bars = (
+            alt.Chart(hist_df)
+            .mark_bar(cornerRadiusTopLeft=2, cornerRadiusTopRight=2, opacity=0.88)
+            .encode(
+                x=alt.X("RiskPct:Q", bin=alt.Bin(step=5, extent=[0, 100]), title="Xác suất rủi ro (%)"),
+                y=alt.Y("count():Q", title="Số giao dịch"),
+                color=alt.Color(
+                    "Segment:N",
+                    title="Phân loại",
+                    scale=alt.Scale(domain=["Hợp lệ", "Bị gắn cờ (Gian lận)"], range=["#5ab9fc", "#f87171"]),
+                ),
+                tooltip=[alt.Tooltip("count():Q", title="Số giao dịch"), "Segment"],
+            )
+        )
+        th_rule = (
+            alt.Chart(pd.DataFrame({"x": [batch_threshold * 100.0]}))
+            .mark_rule(strokeDash=[5, 4], color="#eef2f7", strokeWidth=1.6)
+            .encode(x="x:Q")
+        )
+        st.altair_chart(style_altair(hist_bars + th_rule, height=195), use_container_width=True)
+
+        render_chart_header("Danh sách kết quả kiểm toán", "Lọc theo phân loại rủi ro", margin_top=10)
 
         filter_status = st.radio(
             "Phân loại:",
@@ -2790,7 +3648,17 @@ def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_ba
         else:
             filtered_df = results_df
 
-        st.dataframe(filtered_df, use_container_width=True, height=260)
+        st.dataframe(
+            filtered_df,
+            use_container_width=True,
+            height=275,
+            hide_index=True,
+            column_config={
+                "Amount": st.column_config.NumberColumn("Amount ($)", format="$%.2f"),
+                "Probability": st.column_config.NumberColumn("Probability", format="%.4f"),
+                "Risk (%)": st.column_config.ProgressColumn("Risk (%)", min_value=0.0, max_value=100.0, format="%.1f%%"),
+            },
+        )
 
         csv_bytes = results_df.to_csv(index=False).encode("utf-8")
         st.download_button(
@@ -2804,20 +3672,15 @@ def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_ba
 
 def render_batch_tab(df: pd.DataFrame):
     """Batch audit scanner with drop zone, threshold selector, and CSV export."""
-    st.markdown(
-        """
-        <div class="section-meta">
-            <div class="section-label">Kiểm toán theo lô (Batch Audit)</div>
-            <h2 class="section-title">Quét rủi ro hàng loạt từ tệp giao dịch CSV</h2>
-            <p class="section-desc">Tải lên danh sách giao dịch để tính xác suất gian lận đồng loạt, lọc các ca vượt ngưỡng và xuất báo cáo kiểm toán.</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    render_section_meta(
+        "04B · KIỂM TOÁN THEO LÔ (BATCH AUDIT)",
+        "Quét rủi ro hàng loạt từ tệp giao dịch CSV",
+        "Tải lên danh sách giao dịch để tính xác suất gian lận đồng loạt, lọc các ca vượt ngưỡng và xuất báo cáo kiểm toán.",
     )
 
     preprocessor, model = load_artifacts()
     if preprocessor is None or model is None:
-        st.warning("Vui lòng hoàn tất huấn luyện mô hình trước khi quét theo lô.")
+        render_callout("Chưa có pipeline", "Vui lòng hoàn tất huấn luyện mô hình trước khi quét theo lô.", variant="warn", icon_svg=ICON_ALERT)
         return
 
     rec_batch_th = get_recommended_threshold()
@@ -2830,6 +3693,7 @@ def render_inference_combined_tab(df: pd.DataFrame):
         "Chế độ kiểm thử mô hình sau xử lý mất cân bằng:",
         ["Chấm điểm giao dịch đơn lẻ (Live)", "Quét lô giao dịch CSV (Batch Audit)"],
         horizontal=True,
+        label_visibility="collapsed",
         key="inf_submode",
     )
     if mode == "Chấm điểm giao dịch đơn lẻ (Live)":
@@ -2857,10 +3721,10 @@ def main():
     render_sidebar(df=df, model_ready=model_ready, best_row=best_row)
 
     tab_options = [
-        "Khám phá mất cân bằng (EDA)",
-        "Thực nghiệm Imbalanced-learn",
-        "Phân tích sâu Resampling",
-        "Kiểm thử suy luận (Live & Batch)",
+        "01 · Khám phá mất cân bằng (EDA)",
+        "02 · Thực nghiệm Imbalanced-learn",
+        "03 · Phân tích sâu Resampling",
+        "04 · Kiểm thử suy luận (Live & Batch)",
     ]
     active_tab = st.radio(
         "Điều hướng:",
