@@ -1,5 +1,9 @@
 # Giải Thích Kết Quả Chẩn Đoán & Kiểm Thử Hệ Thống
 
+> **Mục đích khi chạy các lệnh:**
+> * **`python -m src.diagnostics`:** Xuất 4 biểu đồ chẩn đoán trực quan (tương quan, boxplot, 2D t-SNE/PCA/SVD, Learning Curves) đảm bảo không rò rỉ dữ liệu từ tập Test.
+> * **`pytest -v`:** Kiểm tra tự động toàn bộ pipeline, quy tắc chống rò rỉ và hợp đồng suy luận của model trước khi demo hoặc đóng gói.
+
 Tài liệu tổng hợp kết quả chạy 2 lệnh kiểm chứng hình học dữ liệu và chất lượng phần mềm:
 1. `D:\anaconda3\python.exe -m src.diagnostics` ([diagnostics.py](file:///e:/DoAnTotNghiep/credit-card-fraud/src/diagnostics.py))
 2. `D:\anaconda3\Scripts\pytest.exe -v` ([tests/](file:///e:/DoAnTotNghiep/credit-card-fraud/tests))

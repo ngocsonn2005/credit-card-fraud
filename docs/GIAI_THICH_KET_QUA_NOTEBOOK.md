@@ -1,5 +1,7 @@
 # Giải Thích Chi Tiết & Ngắn Gọn Các Kết Quả Trong `fraud_imbalance_study.ipynb`
 
+> **Mục đích khi chạy Notebook:** Trình bày toàn bộ quy trình nghiên cứu từng bước từ EDA, chứng minh nghịch lý Accuracy, kiểm tra chống rò rỉ dữ liệu cho tới huấn luyện so sánh 12 cấu hình và đối chiếu với kết quả benchmark chính trong một tài liệu tương tác duy nhất.
+
 Tài liệu tổng hợp **toàn bộ kết quả chạy thực tế** qua từng cell của [fraud_imbalance_study.ipynb](file:///e:/DoAnTotNghiep/credit-card-fraud/notebooks/fraud_imbalance_study.ipynb) trên **20,000 giao dịch** (`mlg-ulb/creditcardfraud`) với mô hình cố định `RandomForestClassifier(n_estimators=100, max_depth=14, random_state=42)`.
 
 ---

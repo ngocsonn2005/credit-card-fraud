@@ -1,5 +1,7 @@
 # Giải Thích Kết Quả Thực Nghiệm Chính (`main.py --run-all`)
 
+> **Mục đích khi chạy lệnh:** Huấn luyện và đánh giá công bằng 10 chiến lược xử lý mất cân bằng trên mô hình cố định `Random Forest` (Repeated Stratified 5×3 CV), kiểm định thống kê Wilcoxon, phân tích chi phí tài chính / lỗi bỏ sót và xuất ra bộ model tốt nhất (`best_model.joblib`) cùng toàn bộ biểu đồ cho báo cáo và web Streamlit.
+
 Tài liệu tổng hợp ngắn gọn, đầy đủ kết quả chạy lệnh:
 
 ```powershell

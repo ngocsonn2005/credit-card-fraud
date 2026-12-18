@@ -1,5 +1,10 @@
 # Giải Thích Kết Quả Khảo Sát Tham Số & Ví Dụ Minh Họa
 
+> **Mục đích khi chạy các lệnh:**
+> * **`--ratio-study`:** Tìm tỷ lệ tái lấy mẫu tối ưu (`0.05 → 1.0`), chứng minh không nên ép cân bằng cứng `1:1`.
+> * **`--k-study`:** Chọn số láng giềng `k_neighbors` (`3, 5, 7`) ổn định nhất khi dữ liệu chỉ có ~28 ca gian lận mỗi fold.
+> * **`--example`:** Chạy minh họa nhanh thư viện `imbalanced-learn`, đối chiếu trực tiếp tỷ lệ `0.1 (1:10)` và `1.0 (1:1)` trong terminal.
+
 Tài liệu tổng hợp ngắn gọn kết quả 3 lệnh thực nghiệm tham số và minh họa `imbalanced-learn`:
 1. `D:\anaconda3\python.exe main.py --ratio-study` (`results/metrics/sampling_ratio_study.csv`)
 2. `D:\anaconda3\python.exe main.py --k-study` (`results/metrics/k_neighbors_study.csv`)
