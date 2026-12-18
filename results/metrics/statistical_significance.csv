@@ -22,7 +22,7 @@ Balanced Random Forest,Baseline (None),f1_score,15,0.7812,0.4631,-0.3181,0.1522,
 Balanced Random Forest,Baseline (None),pr_auc,15,0.8447,0.8585,0.0138,0.0446,9/3/3,0.278707,0.266218,False
 Class-Weighted (Algorithm-level),Baseline (None),recall,15,0.7048,0.7048,-0.0,0.202,5/5/5,0.837525,1.0,False
 Class-Weighted (Algorithm-level),Baseline (None),f1_score,15,0.7812,0.7963,0.0152,0.1493,6/4/5,0.789574,0.709547,False
-Class-Weighted (Algorithm-level),Baseline (None),pr_auc,15,0.8447,0.862,0.0173,0.0382,9/4/2,0.050461,0.11326,False
+Class-Weighted (Algorithm-level),Baseline (None),pr_auc,15,0.8447,0.862,0.0173,0.0382,9/4/2,0.041389,0.11326,True
 Threshold Moving (Nested Baseline),Baseline (None),recall,15,0.7048,0.8286,0.1238,0.1463,9/6/0,0.006606,0.006866,True
 Threshold Moving (Nested Baseline),Baseline (None),f1_score,15,0.7812,0.8312,0.0501,0.1282,8/3/4,0.238955,0.165861,False
 Threshold Moving (Nested Baseline),Baseline (None),pr_auc,15,0.8447,0.8447,0.0,0.0,0/15/0,1.0,1.0,False

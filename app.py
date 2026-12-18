@@ -484,6 +484,22 @@ section[data-testid="stSidebar"] div {
     color: var(--legit);
 }
 
+.dot--pulse {
+    position: relative;
+}
+.dot--pulse::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid #10b981;
+    animation: liveRing 2.4s ease-out infinite;
+}
+@keyframes liveRing {
+    0% { transform: scale(0.8); opacity: 0.75; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
 .pill--warn {
     background-color: var(--warn-bg);
     border-color: var(--warn-border);
@@ -723,51 +739,51 @@ section[data-testid="stSidebar"] div {
 }
 
 /* ================================================================
-   MAIN WORKSPACE CARDS (ONLY EXPLICIT st.container(border=True)!)
+   MAIN WORKSPACE CARDS (EXPLICIT st-key-card_* ONLY — ZERO DOUBLE BOXES!)
    ================================================================ */
-[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"] {
+[data-testid="stMain"] [data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stMainBlockContainer"] > div {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stMain"] [class*="st-key-card_"] {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--line) !important;
     border-radius: var(--r-lg) !important;
     box-shadow: var(--shadow-card) !important;
-    padding: 8px 10px !important;
+    padding: 18px 20px !important;
+    transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease);
 }
 
-/* Strip card styling from root block container, column wrappers, and tab wrappers */
-[data-testid="stMainBlockContainer"],
-[data-testid="stMainBlockContainer"] > div,
-[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stMainBlockContainer"] > div > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stMain"] [data-testid="stColumn"] > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stMain"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stMain"] [data-testid="stTabs"] > div > div > [data-testid="stVerticalBlockBorderWrapper"],
-[data-testid="stMain"] [data-testid="stExpander"] [data-testid="stVerticalBlockBorderWrapper"] {
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+[data-testid="stMain"] [class*="st-key-card_"]:hover {
+    border-color: var(--line-strong) !important;
 }
 
 .card-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
     padding-bottom: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     border-bottom: 1px solid var(--line);
 }
 
 .card-title {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--ink);
+    white-space: nowrap;
 }
 
 .card-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--ink-muted);
     text-align: right;
+    white-space: nowrap;
 }
 
 /* Callout Banner */
@@ -1235,7 +1251,7 @@ section[data-testid="stSidebar"] div {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hero-banner, .page-head, .pipe-conn::after { animation: none !important; }
+    .hero-banner, .page-head, .pipe-conn::after, .dot--pulse::after { animation: none !important; }
     .kpi-card:hover, .pipe-node:hover, .cm-cell:hover, .stButton > button:hover { transform: none !important; }
 }
 </style>
@@ -1249,6 +1265,11 @@ def render_html(markup: str) -> None:
     """Render HTML cleanly without CommonMark blank-line or 4-space-indent pitfalls."""
     compact = "\n".join(line.strip() for line in markup.splitlines() if line.strip())
     st.markdown(compact, unsafe_allow_html=True)
+
+
+def card_box(key: str):
+    """Create a pure-white elevated Aurora card without nested fragment/column double borders."""
+    return st.container(border=False, key=f"card_{key}")
 
 
 def render_page_head(eyebrow: str, title: str, desc: str) -> None:
@@ -1464,7 +1485,7 @@ def render_command_bar(active_tab: str, model_ready: bool, best_row, n_total: in
     champ_name = str(best_row.get("resampler_display", best_row["model"])) if best_row is not None else "Chưa huấn luyện"
     best_pr = f"{best_row['pr_auc']:.4f}" if best_row is not None else "—"
     status_cls = "pill--live" if model_ready else "pill--warn"
-    status_dot = "dot--ok" if model_ready else "dot--warn"
+    status_dot = "dot--ok dot--pulse" if model_ready else "dot--warn"
     status_txt = "Mô hình sẵn sàng" if model_ready else "Chưa nạp mô hình"
 
     render_html(
@@ -1694,36 +1715,56 @@ def render_confusion_matrix_html(row: pd.Series):
 
 
 def _build_svg_risk_gauge(prob_pct: float, threshold_pct: float, stroke_color: str) -> str:
-    """Build crisp inline SVG semicircular risk gauge (0–100%) with threshold needle."""
-    r = 84.0
-    cx, cy = 110.0, 102.0
-    circ = math.pi * r  # semicircle arc length
+    """Build crisp inline SVG semicircular risk gauge (0–100%) with threshold pointer and clean 0% state."""
+    r = 86.0
+    cx, cy = 120.0, 108.0
+    circ = math.pi * r
     clamped_p = min(max(prob_pct, 0.0), 100.0)
     clamped_th = min(max(threshold_pct, 0.0), 100.0)
     dash_len = (clamped_p / 100.0) * circ
 
-    # Angle on semicircle: 180 deg (left) -> 0 deg (right)
     th_rad = math.radians(180.0 - (clamped_th / 100.0) * 180.0)
-    x_in = cx + (r - 11.0) * math.cos(th_rad)
-    y_in = cy - (r - 11.0) * math.sin(th_rad)
-    x_out = cx + (r + 11.0) * math.cos(th_rad)
-    y_out = cy - (r + 11.0) * math.sin(th_rad)
+    x_in = cx + (r - 12.0) * math.cos(th_rad)
+    y_in = cy - (r - 12.0) * math.sin(th_rad)
+    x_out = cx + (r + 12.0) * math.cos(th_rad)
+    y_out = cy - (r + 12.0) * math.sin(th_rad)
+    x_mid = cx + r * math.cos(th_rad)
+    y_mid = cy - r * math.sin(th_rad)
+
+    active_arc = (
+        f'<path d="M {cx - r:.1f} {cy:.1f} A {r:.1f} {r:.1f} 0 0 1 {cx + r:.1f} {cy:.1f}" '
+        f'fill="none" stroke="{stroke_color}" stroke-width="14" stroke-linecap="round" '
+        f'stroke-dasharray="{dash_len:.2f} {circ:.2f}" />'
+        if clamped_p >= 0.4
+        else ""
+    )
+
+    ticks = []
+    for pct in (0, 25, 50, 75, 100):
+        ang = math.radians(180.0 - (pct / 100.0) * 180.0)
+        tx1 = cx + (r - 17.0) * math.cos(ang)
+        ty1 = cy - (r - 17.0) * math.sin(ang)
+        tx2 = cx + (r - 12.0) * math.cos(ang)
+        ty2 = cy - (r - 12.0) * math.sin(ang)
+        ticks.append(f'<line x1="{tx1:.1f}" y1="{ty1:.1f}" x2="{tx2:.1f}" y2="{ty2:.1f}" stroke="#cbd5d1" stroke-width="1.5" stroke-linecap="round" />')
+    ticks_svg = "".join(ticks)
 
     return f"""
-    <svg width="220" height="122" viewBox="0 0 220 122" role="img" aria-label="Xác suất rủi ro {prob_pct:.2f}%">
+    <svg width="240" height="134" viewBox="0 0 240 134" role="img" aria-label="Xác suất rủi ro {prob_pct:.2f}%">
         <path d="M {cx - r:.1f} {cy:.1f} A {r:.1f} {r:.1f} 0 0 1 {cx + r:.1f} {cy:.1f}"
-              fill="none" stroke="#e7e5df" stroke-width="14" stroke-linecap="round" />
-        <path d="M {cx - r:.1f} {cy:.1f} A {r:.1f} {r:.1f} 0 0 1 {cx + r:.1f} {cy:.1f}"
-              fill="none" stroke="{stroke_color}" stroke-width="14" stroke-linecap="round"
-              stroke-dasharray="{dash_len:.2f} {circ:.2f}" />
+              fill="none" stroke="#e9e7e0" stroke-width="14" stroke-linecap="round" />
+        {ticks_svg}
+        {active_arc}
         <line x1="{x_in:.1f}" y1="{y_in:.1f}" x2="{x_out:.1f}" y2="{y_out:.1f}"
-              stroke="#0f1d1a" stroke-width="3" stroke-linecap="round" />
-        <text x="{cx:.1f}" y="{cy - 20:.1f}" text-anchor="middle"
-              font-family="JetBrains Mono, monospace" font-size="28" font-weight="700" fill="{stroke_color}">{prob_pct:.2f}%</text>
+              stroke="#0f1d1a" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="{x_mid:.1f}" cy="{y_mid:.1f}" r="3.2" fill="#ffffff" stroke="#0f1d1a" stroke-width="2" />
+        <text x="{cx:.1f}" y="{cy - 22:.1f}" text-anchor="middle"
+              font-family="JetBrains Mono, monospace" font-size="30" font-weight="700" fill="{stroke_color}">{prob_pct:.2f}%</text>
         <text x="{cx:.1f}" y="{cy - 2:.1f}" text-anchor="middle"
               font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="600" fill="#667873">Ngưỡng chặn: {threshold_pct:.0f}%</text>
-        <text x="24" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#667873">0%</text>
-        <text x="196" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#667873">100%</text>
+        <text x="{cx - r:.1f}" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#667873">0%</text>
+        <text x="{cx:.1f}" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#94a3b8">50%</text>
+        <text x="{cx + r:.1f}" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#667873">100%</text>
     </svg>
     """
 
@@ -1896,7 +1937,7 @@ def render_eda_tab(df: pd.DataFrame):
 
     c1, c2 = st.columns(2, gap="medium")
     with c1:
-        with st.container(border=True):
+        with card_box("eda_class_dist"):
             render_card_head("Phân bố hai lớp (Thang Symlog)", "Chênh lệch quy mô mẫu")
             bars = (
                 alt.Chart(eda["class_df"])
@@ -1905,8 +1946,8 @@ def render_eda_tab(df: pd.DataFrame):
                     x=alt.X(
                         "Count:Q",
                         title="Số lượng giao dịch (symlog)",
-                        scale=alt.Scale(type="symlog", domain=[0, 450000]),
-                        axis=alt.Axis(labelAngle=0),
+                        scale=alt.Scale(type="symlog", domain=[0, 520000]),
+                        axis=alt.Axis(values=[0, 100, 1000, 20000], labelAngle=0),
                     ),
                     y=alt.Y("Class:N", title="", sort="-x"),
                     color=alt.Color("Color:N", scale=None),
@@ -1915,7 +1956,7 @@ def render_eda_tab(df: pd.DataFrame):
             )
             bar_labels = (
                 alt.Chart(eda["class_df"])
-                .mark_text(align="left", dx=8, color="#0f1d1a", font="JetBrains Mono, monospace", fontSize=11.5, fontWeight=600)
+                .mark_text(align="left", dx=9, color="#0f1d1a", font="JetBrains Mono, monospace", fontSize=11.5, fontWeight=600)
                 .encode(
                     x=alt.X("Count:Q"),
                     y=alt.Y("Class:N", sort="-x"),
@@ -1925,7 +1966,7 @@ def render_eda_tab(df: pd.DataFrame):
             st.altair_chart(style_altair(bars + bar_labels, height=235), use_container_width=True)
 
     with c2:
-        with st.container(border=True):
+        with card_box("eda_amount_box"):
             render_card_head("Phân tán giá trị giao dịch", "Thang đo Symlog ($)")
             box_chart = (
                 alt.Chart(eda["sample_subset"])
@@ -1945,7 +1986,7 @@ def render_eda_tab(df: pd.DataFrame):
 
     c3, c4 = st.columns(2, gap="medium")
     with c3:
-        with st.container(border=True):
+        with card_box("eda_hourly"):
             render_card_head("Tần suất gian lận theo chu kỳ 24 giờ", "Tổng hợp theo giờ UTC")
             base_hr = alt.Chart(eda["hourly_fraud"]).encode(
                 x=alt.X("Hour:Q", title="Khung giờ (0–23h)", scale=alt.Scale(domain=[0, 23]), axis=alt.Axis(labelAngle=0)),
@@ -1958,7 +1999,7 @@ def render_eda_tab(df: pd.DataFrame):
             st.altair_chart(style_altair(hr_area + hr_line + hr_pts, height=235), use_container_width=True)
 
     with c4:
-        with st.container(border=True):
+        with card_box("eda_pca_scatter"):
             render_card_head("Biên phân tách không gian ẩn (V14 & V12)", "Mẫu đối chiếu PCA")
             scatter_chart = (
                 alt.Chart(eda["scatter_sample"])
@@ -1976,7 +2017,7 @@ def render_eda_tab(df: pd.DataFrame):
             )
             st.altair_chart(style_altair(scatter_chart, height=235), use_container_width=True)
 
-    with st.container(border=True):
+    with card_box("eda_inspector"):
         render_card_head("Kiểm tra bản ghi dữ liệu gốc", "Hiển thị tối đa 50 dòng theo bộ lọc")
         _render_eda_inspector_fragment(eda["previews"])
 
@@ -2120,8 +2161,8 @@ def render_benchmark_tab(df: pd.DataFrame):
 
     render_pipeline_diagram()
 
-    with st.container(border=True):
-        ctrl_col1, ctrl_col2, ctrl_col3, ctrl_col4 = st.columns([1.15, 1.15, 1.05, 1.05], gap="medium")
+    with card_box("bench_controls"):
+        ctrl_col1, ctrl_col2, ctrl_col3, ctrl_col4 = st.columns([1.15, 1.25, 1.1, 0.9], gap="medium")
         with ctrl_col1:
             st.text_input("Mô hình cố định:", value="Random Forest (scikit-learn)", disabled=True)
             selected_clf = DEFAULT_CLASSIFIER
@@ -2147,7 +2188,7 @@ def render_benchmark_tab(df: pd.DataFrame):
             )
         with ctrl_col4:
             st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-            run_btn = st.button("Chạy thực nghiệm Imbalanced-learn", type="primary", use_container_width=True, key="bench_run_btn")
+            run_btn = st.button("Chạy Benchmark", type="primary", use_container_width=True, key="bench_run_btn")
 
         include_cw = st.checkbox(
             "Đối chiếu thêm Class-Weighted (xử lý mất cân bằng ở tầng thuật toán: class_weight='balanced')",
@@ -2240,7 +2281,7 @@ def render_benchmark_tab(df: pd.DataFrame):
             """
         )
 
-    with st.container(border=True):
+    with card_box("bench_leaderboard"):
         render_card_head("Bảng tổng hợp hiệu năng các phương pháp Imbalanced-learn", "Thanh tiến độ trực quan tỷ lệ hiệu năng")
         col_map = [
             ("resampler_display", "Phương pháp"),
@@ -2250,40 +2291,42 @@ def render_benchmark_tab(df: pd.DataFrame):
             ("pr_auc", "PR-AUC"),
             ("precision", "Precision"),
             ("nested_opt_threshold_mean", "Ngưỡng"),
-            ("brier_score", "Brier"),
-            ("fraud_amount_caught", "Thu hồi ($)"),
             ("total_financial_cost", "Chi phí ($)"),
             ("true_positives", "TP"),
             ("false_negatives", "FN"),
             ("false_positives", "FP"),
+            ("brier_score", "Brier"),
+            ("fraud_amount_caught", "Thu hồi ($)"),
         ]
         avail_pairs = [(src, dst) for src, dst in col_map if src in metrics_df.columns]
         leader_df = metrics_df[[src for src, _ in avail_pairs]].rename(columns=dict(avail_pairs)).copy()
 
         col_cfg = {
-            "Recall": st.column_config.ProgressColumn("Recall", min_value=0.0, max_value=1.0, format="%.4f"),
-            "F1-Score": st.column_config.ProgressColumn("F1-Score", min_value=0.0, max_value=1.0, format="%.4f"),
-            "PR-AUC": st.column_config.ProgressColumn("PR-AUC", min_value=0.0, max_value=1.0, format="%.4f"),
-            "Precision": st.column_config.ProgressColumn("Precision", min_value=0.0, max_value=1.0, format="%.4f"),
-            "Ngưỡng": st.column_config.NumberColumn("Ngưỡng", format="%.2f"),
-            "Brier": st.column_config.NumberColumn("Brier", format="%.4f"),
-            "Thu hồi ($)": st.column_config.NumberColumn("Thu hồi ($)", format="$%,.0f"),
-            "Chi phí ($)": st.column_config.NumberColumn("Chi phí ($)", format="$%,.0f"),
-            "TP": st.column_config.NumberColumn("TP", format="%d"),
-            "FN": st.column_config.NumberColumn("FN", format="%d"),
-            "FP": st.column_config.NumberColumn("FP", format="%d"),
+            "Phương pháp": st.column_config.TextColumn("Phương pháp", width="medium"),
+            "Tỷ lệ": st.column_config.TextColumn("Tỷ lệ", width="small"),
+            "Recall": st.column_config.ProgressColumn("Recall", min_value=0.0, max_value=1.0, format="%.4f", width="small"),
+            "F1-Score": st.column_config.ProgressColumn("F1-Score", min_value=0.0, max_value=1.0, format="%.4f", width="small"),
+            "PR-AUC": st.column_config.ProgressColumn("PR-AUC", min_value=0.0, max_value=1.0, format="%.4f", width="small"),
+            "Precision": st.column_config.ProgressColumn("Precision", min_value=0.0, max_value=1.0, format="%.4f", width="small"),
+            "Ngưỡng": st.column_config.NumberColumn("Ngưỡng", format="%.2f", width="small"),
+            "Chi phí ($)": st.column_config.NumberColumn("Chi phí ($)", format="$%.0f", width="small"),
+            "TP": st.column_config.NumberColumn("TP", format="%d", width="small"),
+            "FN": st.column_config.NumberColumn("FN", format="%d", width="small"),
+            "FP": st.column_config.NumberColumn("FP", format="%d", width="small"),
+            "Brier": st.column_config.NumberColumn("Brier", format="%.4f", width="small"),
+            "Thu hồi ($)": st.column_config.NumberColumn("Thu hồi ($)", format="$%.0f", width="small"),
         }
         active_col_cfg = {k: v for k, v in col_cfg.items() if k in leader_df.columns}
         st.dataframe(leader_df, use_container_width=True, height=355, hide_index=True, column_config=active_col_cfg)
 
-    with st.container(border=True):
+    with card_box("bench_metric_bar"):
         render_card_head("So sánh trực quan Recall, F1-score và PR-AUC", "Đường đỏ đứt nét đánh dấu mức Baseline (None)")
         _render_bench_metric_chart_fragment(metrics_df)
 
     if {"train_normal_before", "train_fraud_before", "train_normal_after", "train_fraud_after"}.issubset(metrics_df.columns):
         dist_col, pr_col = st.columns([1.05, 1.1], gap="medium")
         with dist_col:
-            with st.container(border=True):
+            with card_box("bench_train_dist"):
                 render_card_head("Tác động lên phân bố lớp tập Train", "Mẫu gốc, tổng hợp & làm sạch biên")
                 dist_cols = [
                     c for c in [
@@ -2339,7 +2382,7 @@ for name, sampler in samplers.items():
                     )
 
         with pr_col:
-            with st.container(border=True):
+            with card_box("bench_pareto"):
                 render_card_head("Đường biên đánh đổi Precision vs Recall", "Kích thước điểm tương ứng F1-Score")
                 pareto_df = metrics_df.copy()
                 label_field = "resampler_display" if "resampler_display" in pareto_df.columns else "model"
@@ -2372,14 +2415,14 @@ for name, sampler in samplers.items():
                     with st.expander("Xem biểu đồ đường cong PR gốc (High-DPI Thesis Figure)", expanded=False):
                         render_figure_stage(pr_comp_path, "Precision–Recall Curves Comparison", "pr_curves_comparison.png")
 
-    with st.container(border=True):
+    with card_box("bench_cm"):
         render_card_head("Kiểm tra ma trận nhầm lẫn và đường cong chẩn đoán", "Chọn từng pipeline để xem chi tiết TNR / FPR / FNR / Recall")
         _render_bench_cm_fragment(metrics_df)
 
     if STAT_TEST_FILE.exists():
         stat_df = _read_csv_cached(str(STAT_TEST_FILE), _file_mtime(STAT_TEST_FILE))
         if not stat_df.empty:
-            with st.container(border=True):
+            with card_box("bench_wilcoxon"):
                 render_card_head(
                     "Kiểm định Ý nghĩa Thống kê (Wilcoxon Signed-Rank Test vs Baseline)",
                     "Kiểm chứng sự cải thiện trên các Fold CV có ý nghĩa thống kê (p < 0.05)",
@@ -2512,14 +2555,31 @@ def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
         "Gian lận tổng hợp (Synthetic)",
         "Gian lận gốc (Class 1)",
     ]
-    color_range = ["#94a3b8", "#0f766e", "#d97706", "#dc2626"]
+    color_range = ["#94a3b8", "#0f766e", "#f59e0b", "#dc2626"]
+    geo_plot = geo_df.copy()
+    order_map = {
+        "Hợp lệ gốc (Class 0)": 0,
+        "Hợp lệ giữ lại (RUS)": 1,
+        "Gian lận tổng hợp (Synthetic)": 2,
+        "Gian lận gốc (Class 1)": 3,
+    }
+    size_map = {
+        "Hợp lệ gốc (Class 0)": 30,
+        "Hợp lệ giữ lại (RUS)": 36,
+        "Gian lận tổng hợp (Synthetic)": 36,
+        "Gian lận gốc (Class 1)": 88,
+    }
+    geo_plot["DrawOrder"] = geo_plot["SampleType"].map(order_map).fillna(0)
+    geo_plot["DotSize"] = geo_plot["SampleType"].map(size_map).fillna(36)
     geo_chart = (
-        alt.Chart(geo_df)
-        .mark_circle(size=46, opacity=0.82)
+        alt.Chart(geo_plot)
+        .mark_circle(opacity=0.84, stroke="#ffffff", strokeWidth=0.6)
         .encode(
             x=alt.X("V14:Q", title="Thành phần PCA V14"),
             y=alt.Y("V12:Q", title="Thành phần PCA V12"),
             color=alt.Color("SampleType:N", scale=alt.Scale(domain=color_domain, range=color_range), title="Loại mẫu"),
+            size=alt.Size("DotSize:Q", scale=None, legend=None),
+            order=alt.Order("DrawOrder:Q", sort="ascending"),
             tooltip=["SampleType", alt.Tooltip("V14:Q", format=".3f"), alt.Tooltip("V12:Q", format=".3f")],
         )
     )
@@ -2527,11 +2587,11 @@ def _render_deep_dive_geometry_fragment(df: pd.DataFrame):
 
 
 def _render_deep_subtab_geometry_and_ratio(df: pd.DataFrame):
-    with st.container(border=True):
+    with card_box("deep_geo"):
         render_card_head("Không gian mẫu Train trước và sau Resampling (V14 vs V12)", "Điểm hợp lệ gốc, gian lận gốc & tổng hợp")
         _render_deep_dive_geometry_fragment(df)
 
-    with st.container(border=True):
+    with card_box("deep_ratio"):
         render_card_head("Khảo sát độ nhạy tỷ lệ sampling_strategy (0.05 → 1.0)", "Lý giải vì sao ép 1:1 từ 28 ca gốc làm giảm PR-AUC")
         r_col1, r_col2 = st.columns([1.3, 1.0], gap="medium")
         with r_col1:
@@ -2618,7 +2678,7 @@ def _render_deep_subtab_geometry_and_ratio(df: pd.DataFrame):
 
 
 def _render_deep_subtab_threshold_and_cost():
-    with st.container(border=True):
+    with card_box("deep_threshold"):
         render_card_head("Tối ưu ngưỡng quyết định (Threshold Tuning) sau Resampling", "Đường đứt nét đánh dấu ngưỡng mặc định 0.50")
         if THRESHOLD_STUDY_FILE.exists():
             th_df = _read_csv_cached(str(THRESHOLD_STUDY_FILE), _file_mtime(THRESHOLD_STUDY_FILE))
@@ -2657,7 +2717,7 @@ def _render_deep_subtab_threshold_and_cost():
         label_col = "resampler_display" if "resampler_display" in metrics_df.columns else "model"
         cc1, cc2 = st.columns(2, gap="medium")
         with cc1:
-            with st.container(border=True):
+            with card_box("deep_cost"):
                 render_card_head("Chi phí Tài chính theo Amount ($)", "Thiệt hại bỏ sót FN + Xác minh FP ($10/ca)")
                 cost_melt = metrics_df[[label_col, "fraud_amount_missed", "fp_verification_cost", "total_financial_cost"]].melt(
                     id_vars=[label_col, "total_financial_cost"],
@@ -2691,7 +2751,7 @@ def _render_deep_subtab_threshold_and_cost():
                 st.altair_chart(style_altair(cost_chart, height=290), use_container_width=True)
 
         with cc2:
-            with st.container(border=True):
+            with card_box("deep_shift"):
                 render_card_head("Dịch chuyển Xác suất (Prior Shift)", "Đường đứt nét tại mức gốc 1.0x")
                 shift_df = metrics_df[[label_col, "prior_shift_ratio", "mean_pred_prob", "brier_score"]].copy()
                 shift_df["_severity"] = np.where(
@@ -2738,7 +2798,7 @@ def _render_deep_subtab_threshold_and_cost():
 
 
 def _render_deep_subtab_k_and_features(df: pd.DataFrame):
-    with st.container(border=True):
+    with card_box("deep_k"):
         render_card_head("Khảo sát tham số k_neighbors (3, 5, 7)", "Độ nhạy SMOTE, Borderline-SMOTE & ADASYN trên tập cực ít mẫu")
         if st.button("Chạy khảo sát k_neighbors (3, 5, 7)", key="deep_run_k_btn"):
             with st.spinner("Đang chạy 5-Fold CV qua k_neighbors = 3, 5, 7..."):
@@ -2793,7 +2853,7 @@ def _render_deep_subtab_k_and_features(df: pd.DataFrame):
         else:
             render_callout("Chưa có dữ liệu khảo sát k_neighbors", "Nhấn nút ở trên hoặc chạy <code>python main.py --k-study</code>.", variant="info")
 
-    with st.container(border=True):
+    with card_box("deep_feat_imp"):
         render_card_head("Ảnh hưởng của Resampling lên Feature Importance", "Tương quan Spearman ρ so với Baseline & Heatmap Top-10")
         if FEATURE_IMPORTANCE_FILE.exists():
             fi_df = _read_csv_cached(str(FEATURE_IMPORTANCE_FILE), _file_mtime(FEATURE_IMPORTANCE_FILE))
@@ -2894,7 +2954,7 @@ def _render_deep_subtab_fn_errors():
         """
     )
 
-    with st.container(border=True):
+    with card_box("deep_fn"):
         render_card_head("Phân tích Lỗi các ca Gian lận bị bỏ sót (FN Error Analysis)", "Đường chéo y = x phân định vùng gần Class 0 vs gần Fraud")
         if {"nearest_normal_dist", "nearest_fraud_dist", "error_diagnosis", "missed_count"}.issubset(fn_df.columns):
             plot_fn = fn_df.copy()
@@ -3005,13 +3065,13 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
     left_col, right_col = st.columns([1.15, 1.0], gap="medium")
 
     with left_col:
-        with st.container(border=True):
-            render_card_head("Tham số giao dịch đầu vào", "Nạp kịch bản mẫu hoặc chỉnh vector PCA")
+        with card_box("inf_inputs"):
+            render_card_head("Tham số giao dịch đầu vào", "Nạp kịch bản mẫu hoặc chỉnh PCA")
 
-            p_col1, p_col2, p_col3 = st.columns(3)
+            p_col1, p_col2, p_col3 = st.columns(3, gap="small")
             with p_col1:
                 st.button(
-                    "Mẫu hợp lệ ($42.50)",
+                    "Hợp lệ · $42.5",
                     use_container_width=True,
                     key="inf_preset_legit",
                     on_click=_apply_inference_preset,
@@ -3019,7 +3079,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
                 )
             with p_col2:
                 st.button(
-                    "Tấn công đêm ($750)",
+                    "Đêm · $750",
                     use_container_width=True,
                     key="inf_preset_night",
                     on_click=_apply_inference_preset,
@@ -3027,7 +3087,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
                 )
             with p_col3:
                 st.button(
-                    "Thử thẻ nhỏ ($2.99)",
+                    "Thử thẻ · $2.99",
                     use_container_width=True,
                     key="inf_preset_small",
                     on_click=_apply_inference_preset,
@@ -3043,7 +3103,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
             if "inf_threshold_slider" not in st.session_state:
                 st.session_state["inf_threshold_slider"] = rec_th
 
-            th_col1, th_col2 = st.columns([2.1, 1.0], gap="small")
+            th_col1, th_col2 = st.columns([2.2, 0.95], gap="small")
             with th_col1:
                 threshold = st.slider(
                     "Ngưỡng kích hoạt cảnh báo",
@@ -3056,7 +3116,7 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
             with th_col2:
                 st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
                 st.button(
-                    f"Ngưỡng tối ưu ({rec_th:.2f})",
+                    f"Tối ưu ({rec_th:.2f})",
                     use_container_width=True,
                     key="inf_reset_opt_th",
                     on_click=_reset_threshold_state,
@@ -3130,8 +3190,8 @@ def _render_live_inference_fragment(df: pd.DataFrame, preprocessor, model, rec_t
 
         drivers_df = _compute_local_risk_drivers(df, preprocessor, model, tx_scaled)
         if not drivers_df.empty:
-            with st.container(border=True):
-                render_card_head("Giải thích tín hiệu rủi ro cục bộ", "Top-8 đặc trưng đóng góp (|Z-score| × Importance)")
+            with card_box("inf_drivers"):
+                render_card_head("Tín hiệu rủi ro cục bộ", "Top-8 · |Z-score| × Importance")
                 drivers_plot = drivers_df.copy()
                 drivers_plot["_pct_lbl"] = drivers_plot["ContributionPct"].map(lambda v: f"{v:.1f}%")
                 max_contrib = float(drivers_plot["ContributionPct"].max()) if not drivers_plot.empty else 50.0
@@ -3230,7 +3290,7 @@ def _score_fallback_sample_df(
 
 @st.fragment
 def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_batch_th: float):
-    with st.container(border=True):
+    with card_box("batch_upload"):
         b1, b2 = st.columns([2.4, 1.0], gap="medium")
         with b1:
             uploaded_file = st.file_uploader(
@@ -3308,7 +3368,7 @@ def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_ba
             """
         )
 
-        with st.container(border=True):
+        with card_box("batch_hist"):
             render_card_head("Phân bố xác suất rủi ro toàn lô (%)", f"Đường đứt nét tại ngưỡng cắt {batch_threshold * 100:.0f}%")
             hist_df = pd.DataFrame({
                 "RiskPct": probs * 100.0,
@@ -3331,7 +3391,7 @@ def _render_batch_scanner_fragment(df: pd.DataFrame, preprocessor, model, rec_ba
             th_rule = alt.Chart(pd.DataFrame({"x": [batch_threshold * 100.0]})).mark_rule(strokeDash=[5, 4], color="#0f1d1a", strokeWidth=1.8).encode(x="x:Q")
             st.altair_chart(style_altair(hist_bars + th_rule, height=205), use_container_width=True)
 
-        with st.container(border=True):
+        with card_box("batch_table"):
             render_card_head("Danh sách kết quả kiểm toán", "Lọc theo phân loại rủi ro")
 
             filter_status = st.radio(

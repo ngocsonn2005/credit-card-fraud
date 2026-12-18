@@ -7,5 +7,5 @@ data/processed/*.parquet
 data/processed/*.meta.json
 PLAN_CON_LAI.md
 docs/*
-!docs/GIAI_THICH_KET_QUA_NOTEBOOK.md
+!docs/GIAI_THICH_*.md
 !docs/notebook_figures/
