@@ -2398,7 +2398,6 @@ for name, sampler in samplers.items():
                     "Random Undersampling",
                     "Balanced Random Forest",
                     "SMOTE-Tomek",
-                    "Threshold Moving (Nested Baseline)",
                 }
                 pareto_df["_short_lbl"] = np.where(
                     pareto_df[label_field].isin(key_labels),
@@ -2406,7 +2405,6 @@ for name, sampler in samplers.items():
                         "Baseline (None)": "Baseline",
                         "Random Undersampling": "RUS",
                         "Balanced Random Forest": "Balanced RF",
-                        "Threshold Moving (Nested Baseline)": "Threshold Moving",
                     }),
                     "",
                 )
@@ -2437,7 +2435,7 @@ for name, sampler in samplers.items():
                     .mark_text(align="left", dx=9, dy=3, color="#0f172a", font="Be Vietnam Pro, sans-serif", fontSize=10.5, fontWeight=600)
                     .encode(x="recall:Q", y="precision:Q", text="_short_lbl:N")
                 )
-                st.altair_chart(style_altair(pareto_pts + pareto_txt, height=275), use_container_width=True)
+                st.altair_chart(style_altair(pareto_pts + pareto_txt, height=290), use_container_width=True)
 
                 pr_comp_path = FIGURES_DIR / "pr_curves_comparison.png"
                 if pr_comp_path.exists():
@@ -2785,8 +2783,8 @@ def _render_deep_subtab_threshold_and_cost():
                 shift_df = metrics_df[[label_col, "prior_shift_ratio", "mean_pred_prob", "brier_score"]].copy()
                 shift_df["_severity"] = np.where(
                     shift_df["prior_shift_ratio"] >= 5.0,
-                    "Dịch chuyển mạnh (>= 5x)",
-                    np.where(shift_df["prior_shift_ratio"] >= 1.5, "Dịch chuyển vừa", "Ổn định (~1x)"),
+                    "Lệch mạnh (>= 5x)",
+                    np.where(shift_df["prior_shift_ratio"] >= 1.5, "Lệch vừa (1.5–5x)", "Ổn định (~1x)"),
                 )
                 shift_bars = (
                     alt.Chart(shift_df)
@@ -2798,10 +2796,10 @@ def _render_deep_subtab_threshold_and_cost():
                             "_severity:N",
                             title="Mức độ lệch",
                             scale=alt.Scale(
-                                domain=["Dịch chuyển mạnh (>= 5x)", "Dịch chuyển vừa", "Ổn định (~1x)"],
+                                domain=["Lệch mạnh (>= 5x)", "Lệch vừa (1.5–5x)", "Ổn định (~1x)"],
                                 range=["#e11d48", "#d97706", "#2563eb"],
                             ),
-                            legend=alt.Legend(columns=2),
+                            legend=alt.Legend(columns=2, labelLimit=180),
                         ),
                         tooltip=[
                             alt.Tooltip(f"{label_col}:N", title="Phương pháp"),
@@ -3033,19 +3031,91 @@ def _render_deep_subtab_fn_errors():
                 render_figure_stage(fn_fig, "False Negative Error Analysis", "fn_error_analysis.png")
 
 
+def _render_deep_subtab_diagnostics():
+    """Render the 4 anti-leakage diagnostic figures from src/diagnostics.py plus optional Notebook gallery."""
+    corr_fig = FIGURES_DIR / "correlation_matrix_comparison.png"
+    dim_fig = FIGURES_DIR / "dimensionality_reduction_tsne_pca_svd.png"
+    box_fig = FIGURES_DIR / "feature_boxplots_top_pca.png"
+    lc_fig = FIGURES_DIR / "learning_curves_rf.png"
+
+    if not any(p.exists() for p in (corr_fig, dim_fig, box_fig, lc_fig)):
+        render_callout(
+            "Chưa có biểu đồ chẩn đoán",
+            "Chạy lệnh <code>python -m src.diagnostics</code> để xuất 4 biểu đồ chẩn đoán chống rò rỉ vào <code>results/figures/</code>.",
+            variant="info",
+            icon_svg=ICON_LAYERS,
+        )
+        return
+
+    with card_box("diag_corr"):
+        render_card_head(
+            "Ma trận tương quan trước & sau SMOTE (Tập Train)",
+            "Tập gốc bị pha loãng bởi lớp âm 1:570 · sau SMOTE hiện rõ V14 (-0.78), V12 (-0.75), V17 (-0.72)",
+        )
+        render_figure_stage(corr_fig, "Correlation Matrix Comparison", "correlation_matrix_comparison.png")
+
+    with card_box("diag_dim"):
+        render_card_head(
+            "Giảm chiều 2D không gian đặc trưng (t-SNE · PCA · TruncatedSVD)",
+            "Định vị nhóm Fraud tách cụm và các ca FN khó (dấu X cam) nằm lẫn gần cụm Normal",
+        )
+        render_figure_stage(dim_fig, "2D Dimensionality Reduction", "dimensionality_reduction_tsne_pca_svd.png")
+
+    d_col1, d_col2 = st.columns(2, gap="medium")
+    with d_col1:
+        with card_box("diag_box"):
+            render_card_head(
+                "Phân phối Top-6 đặc trưng PCA",
+                "Lệch âm ở V17, V12, V14, V10 · lệch dương ở V11, V4",
+            )
+            render_figure_stage(box_fig, "Top PCA Feature Boxplots", "feature_boxplots_top_pca.png")
+    with d_col2:
+        with card_box("diag_lc"):
+            render_card_head(
+                "Đường cong học tập PR-AUC",
+                "In-fold resample · 5-Fold CV",
+            )
+            render_figure_stage(lc_fig, "Leakage-Free Learning Curves", "learning_curves_rf.png")
+
+    nb_dir = Path(__file__).resolve().parent / "docs" / "notebook_figures"
+    nb_items = [
+        (nb_dir / "05_ratio_01_vs_10_comparison.png", "So sánh tỷ lệ 0.10 vs 1.00 (có NearMiss v1)", "05_ratio_01_vs_10_comparison.png"),
+        (nb_dir / "06_pr_curves_5fold_cv.png", "Đường cong PR 5-Fold CV (Notebook)", "06_pr_curves_5fold_cv.png"),
+        (nb_dir / "07_confusion_matrices_grid.png", "Lưới ma trận nhầm lẫn (Notebook)", "07_confusion_matrices_grid.png"),
+    ]
+    avail_nb = [item for item in nb_items if item[0].exists()]
+    if avail_nb:
+        with card_box("diag_nb"):
+            render_card_head(
+                "Biểu đồ đối chiếu riêng từ Notebook (.ipynb)",
+                "Thực nghiệm 7 phương pháp gồm cả NearMiss (v1) tại tỷ lệ 0.10 vs 1.00 trên 5-Fold CV",
+            )
+            with st.expander("Mở thư viện biểu đồ Notebook (NearMiss v1 & so sánh 0.1 vs 1.0)", expanded=False):
+                nb_c1, nb_c2 = st.columns(2, gap="medium")
+                with nb_c1:
+                    if nb_items[0][0].exists():
+                        render_figure_stage(nb_items[0][0], nb_items[0][1], nb_items[0][2])
+                with nb_c2:
+                    if nb_items[1][0].exists():
+                        render_figure_stage(nb_items[1][0], nb_items[1][1], nb_items[1][2])
+                if nb_items[2][0].exists():
+                    render_figure_stage(nb_items[2][0], nb_items[2][1], nb_items[2][2])
+
+
 def render_deep_dive_tab(df: pd.DataFrame):
-    """Page 03: Deep-dive analysis structured into 4 clean pill sub-tabs."""
+    """Page 03: Deep-dive analysis structured into 5 clean pill sub-tabs."""
     render_page_head(
         "03 · PHÂN TÍCH CHUYÊN SÂU XỬ LÝ MẤT CÂN BẰNG",
         "Cơ chế Resampling, Độ nhạy Tỷ lệ & Phân tích Lỗi chuyên sâu",
-        "Quan sát trực tiếp cách Imbalanced-learn biến đổi không gian mẫu Train, ảnh hưởng tỷ lệ, chi phí tài chính, k_neighbors và nguyên nhân bỏ sót FN.",
+        "Quan sát trực tiếp cách Imbalanced-learn biến đổi không gian mẫu Train, ảnh hưởng tỷ lệ, chi phí tài chính, k_neighbors, lỗi FN và 4 biểu đồ chẩn đoán chống rò rỉ.",
     )
 
-    sub_t1, sub_t2, sub_t3, sub_t4 = st.tabs([
+    sub_t1, sub_t2, sub_t3, sub_t4, sub_t5 = st.tabs([
         "01 · Không gian mẫu & Tỷ lệ",
-        "02 · Ngưỡng & Chi phí tài chính",
+        "02 · Ngưỡng & Chi phí",
         "03 · k_neighbors & Đặc trưng",
-        "04 · Phân tích lỗi bỏ sót (FN)",
+        "04 · Lỗi bỏ sót (FN)",
+        "05 · Chẩn đoán & Học tập",
     ])
 
     with sub_t1:
@@ -3056,6 +3126,8 @@ def render_deep_dive_tab(df: pd.DataFrame):
         _render_deep_subtab_k_and_features(df)
     with sub_t4:
         _render_deep_subtab_fn_errors()
+    with sub_t5:
+        _render_deep_subtab_diagnostics()
 
 
 def _apply_inference_preset(row_dict: dict, amount_override: float | None = None, time_override: float | None = None):
