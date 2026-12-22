@@ -13,6 +13,21 @@ D:\anaconda3\python.exe main.py --run-all
 
 ---
 
+## 0. Kết Quả Sau Khi Chạy Xong Sẽ Ở Đâu?
+
+Mỗi lần chạy lại lệnh `D:\anaconda3\python.exe main.py --run-all`, kết quả được hiển thị **vừa trên Terminal vừa tự động lưu đè (cập nhật mới)** vào 3 thư mục con trong `results/`:
+
+| Nơi lưu / hiển thị | Nội dung cụ thể được tạo ra |
+| :--- | :--- |
+| **1. Trên Terminal** | Log chạy `1/10 → 10/10`, bảng tổng kết 10 phương pháp, dòng `[BEST PIPELINE] SMOTE-Tomek + RANDOM_FOREST` và danh sách đường dẫn file đã lưu. |
+| **2. Số liệu (`results/metrics/`)** | • `comparison_metrics.csv` (và `comparison_metrics.json`) — bảng chỉ số chính 10 phương pháp<br>• `statistical_significance.csv` — kiểm định Wilcoxon & paired t-test trên `15` folds<br>• `feature_importance_comparison.csv` — độ quan trọng 30 đặc trưng & Spearman `ρ`<br>• `threshold_sensitivity.csv` — biến thiên `Recall, Precision, F1` theo ngưỡng `0.10 → 0.90`<br>• `fn_error_analysis.csv` — chẩn đoán hình học toàn bộ `35` ca Fraud |
+| **3. Biểu đồ PNG (`results/figures/`)** | • `benchmark_comparison.png`, `pr_curves_comparison.png`, `calibration_prior_shift.png`<br>• `cost_sensitive_comparison.png`, `threshold_sensitivity.png`, `feature_importance_comparison.png`, `fn_error_analysis.png`<br>• Bộ ảnh chi tiết từng phương pháp: `cm_*.png` (ma trận nhầm lẫn) & `curves_*.png` (đường cong PR/ROC) |
+| **4. Mô hình (`results/models/`)** | • `best_model.joblib` — pipeline tốt nhất (`SMOTE-Tomek + Random Forest`)<br>• `preprocessor.joblib` — bộ chuẩn hóa `RobustScaler` fit riêng trên tập Train<br>• `model_metadata.json` — thông tin phương pháp thắng & ngưỡng khuyến nghị (`0.43`) |
+
+> **Ghi chú:** Giao diện web Streamlit (`app.py`) tự động đọc các file mới nhất trong `results/` ở trên để hiển thị; còn các file tài liệu `docs/GIAI_THICH_*.md` chỉ là bản tóm tắt tĩnh để bạn đọc/báo cáo (không tự sửa khi chạy Python).
+
+---
+
 ## 1. Bảng So Sánh 10 Phương Pháp (`comparison_metrics.csv`)
 
 ![So sánh 10 phương pháp theo Recall, F1-Score và PR-AUC](../results/figures/benchmark_comparison.png)
