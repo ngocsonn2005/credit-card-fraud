@@ -13,15 +13,25 @@ cd e:\DoAnTotNghiep\credit-card-fraud
 & "D:\anaconda3\python.exe" -m streamlit run app.py
 ```
 
-Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh menu trái**:
-1. **`01 · Tổng quan & EDA`** → Nêu bài toán lệch `1 : 570` và lý do không dùng `Accuracy`.
-2. **`02 · Benchmark Imbalanced-learn`** → Chứng minh `SMOTE-Tomek (0.10)` thắng trên `5×3 CV` (`Wilcoxon p = 0.0015`).
-3. **`03 · Phân tích chuyên sâu`** → Giải thích *vì sao* chọn tỷ lệ `0.10`, ngưỡng `0.43`, `k = 5`, và giới hạn `FN`.
-4. **`04 · Chấm điểm Live & Batch`** → Demo trực tiếp kịch bản gian lận (`99.00%`) và quét lô CSV.
+Mở `http://localhost:8501`. Nhiệm vụ chính của từng **Tab** và **Sub-tab**:
+
+| Tab / Sub-tab | Nhiệm vụ chính |
+| :--- | :--- |
+| **`01 · Tổng quan & EDA`** | Khám phá dữ liệu gốc, chứng minh mức độ mất cân bằng **`1 : 570`** và giải thích vì sao phải dùng `Recall / F1 / PR-AUC` thay cho `Accuracy`. |
+| **`02 · Benchmark Imbalanced-learn`** | So sánh công bằng **10 phương pháp** (cố định `Random Forest`, `5×3 CV`, chống rò rỉ) để chọn ra pipeline tốt nhất (**`SMOTE-Tomek`**) và kiểm chứng bằng `Wilcoxon`. |
+| **`03 · Phân tích chuyên sâu`** | Giải thích **cơ chế bên trong** và **tối ưu tham số** gồm 5 sub-tab: |
+| ↳ `Sub-tab 01 · Không gian mẫu & Tỷ lệ` | Cho thấy resampling tạo/xóa điểm dữ liệu ra sao trên `V14–V12` và vì sao chọn tỷ lệ **`0.10`** thay vì ép **`1.00 (1:1)`**. |
+| ↳ `Sub-tab 02 · Ngưỡng & Chi phí` | Chứng minh cần dò ngưỡng riêng (`0.43`), đánh giá **lỗ/lãi thực tế theo `$`** và mức lệch xác suất **`Prior Shift`**. |
+| ↳ `Sub-tab 03 · k_neighbors & Đặc trưng` | Kiểm tra độ ổn định theo tham số **`k = 3, 5, 7`** và xem resampling có làm méo thứ hạng đặc trưng quan trọng (`Spearman ρ`) không. |
+| ↳ `Sub-tab 04 · Lỗi bỏ sót (FN)` | Chẩn đoán nguyên nhân **vì sao mô hình vẫn sót 4 ca gian lận** (chồng lấn tự nhiên giữa 2 lớp). |
+| ↳ `Sub-tab 05 · Chẩn đoán & Học tập` | Tổng hợp 4 biểu đồ chẩn đoán chống rò rỉ từ `src/diagnostics.py` (tương quan, giảm chiều 2D, boxplot, learning curves) và ảnh đối chiếu từ `.ipynb` (`NearMiss v1`). |
+| **`04 · Chấm điểm Live & Batch`** | **Demo ứng dụng thực tế** bằng mô hình đã chọn: chấm từng giao dịch tức thời (`Live`) hoặc quét hàng loạt file CSV (`Batch Audit`) và xuất báo cáo. |
 
 ---
 
 ## 1. Tổng Quan Dữ Liệu & EDA (`01 · Tổng quan & EDA`)
+
+> **Nhiệm vụ chính:** Giới thiệu bộ dữ liệu `creditcard.csv` (`20,000` giao dịch), cho thấy mức độ mất cân bằng **`1 : 570`**, giải thích **nghịch lý `Accuracy`** và chỉ ra các dấu hiệu phân biệt ban đầu (`Amount`, giờ giao dịch, `V14/V12`).
 
 ### 1.1. Nghịch lý Accuracy
 ![Nghịch lý Accuracy trên dữ liệu 1:570](streamlit_figures/01_hero_paradox.png)
@@ -62,6 +72,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 ---
 
 ## 2. Benchmark 10 Phương Pháp (`02 · Benchmark Imbalanced-learn`)
+
+> **Nhiệm vụ chính:** Cố định `Random Forest` và chạy thực nghiệm chống rò rỉ (`In-Fold ImbPipeline`, `5×3 CV`) để **chấm điểm, xếp hạng 10 kỹ thuật** xử lý mất cân bằng và **chọn ra mô hình tốt nhất** (`SMOTE-Tomek`, tỷ lệ `0.10`) có kiểm định thống kê `Wilcoxon`.
 
 ### 2.1. Quy trình thực nghiệm chống rò rỉ dữ liệu
 ![Quy trình In-Fold ImbPipeline 4 bước](streamlit_figures/02_pipeline_stepper.png)
@@ -112,7 +124,11 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 
 ## 3. Phân Tích Chuyên Sâu (`03 · Phân tích chuyên sâu`)
 
+> **Nhiệm vụ chính:** Trả lời các câu hỏi **"Tại sao?"** của giảng viên sau bảng Benchmark — tại sao chọn tỷ lệ `0.10`, tại sao đổi ngưỡng `0.43`, tại sao chọn `k = 5`, tại sao vẫn sót `4` ca gian lận, và kiểm chứng dữ liệu qua 4 biểu đồ chẩn đoán chống rò rỉ.
+
 ### 3.1. Sub-tab 01 — Không gian mẫu trước & sau Resampling (`V14 vs V12`)
+
+> **Nhiệm vụ Sub-tab 01:** Minh họa trực quan cơ chế sinh/xóa mẫu trong tập Train và lý do không nên ép cân bằng `1 : 1`.
 ![Không gian mẫu V14 vs V12 sau resampling](streamlit_figures/03a_geometry_v14_v12.png)
 * **Thao tác:** Đổi kỹ thuật (`SMOTE`, `Borderline-SMOTE`, `ADASYN`, `SMOTE-Tomek`, `SMOTE-ENN`, `RUS`, `Baseline`) và tỷ lệ (`0.05 → 1.00`).
 * **Cách đọc:** Xám = hợp lệ gốc · Xanh = hợp lệ giữ lại (`RUS`) · **Vàng = gian lận tổng hợp (`Synthetic`)** · Đỏ = gian lận gốc. Thấy trực tiếp `SMOTE` nội suy điểm mới dọc theo các cặp điểm gian lận thật.
@@ -123,6 +139,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 * **Ý chính:** Không nên ép mặc định **`1.0 (1:1)`** khi chỉ có `28` ca gian lận gốc vì dễ sinh nhiễu và làm tụt `PR-AUC` (rõ nhất ở `ADASYN`). Tỷ lệ **`0.10 (~1:10)`** là điểm cân bằng hợp lý.
 
 ### 3.3. Sub-tab 02 — Tối ưu ngưỡng quyết định (`Threshold Tuning`)
+
+> **Nhiệm vụ Sub-tab 02:** Tìm ngưỡng cắt xác suất phù hợp cho từng phương pháp, quy đổi hiệu quả sang **chi phí tài chính (`$`)** và kiểm tra độ lệch xác suất (`Prior Shift`).
 ![Biểu đồ tối ưu ngưỡng quyết định](streamlit_figures/03b_threshold_tuning.png)
 * **Cách đọc:** Hai biểu đồ quét ngưỡng từ `0.10 → 0.90` cho **`F1-Score`** và **`Recall`**; đường đứt nét đánh dấu ngưỡng mặc định **`0.50`**.
 * **Ý chính:** Resampling làm đổi xác suất dự báo nên **không thể dùng chung ngưỡng `0.50`** (`RUS` và `Balanced RF` cần ngưỡng cao `0.62–0.72` để đạt F1 tốt nhất).
@@ -138,6 +156,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 * **Ý chính:** `Balanced RF` lệch tới **`50.31x`**, `RUS` lệch **`11.92x`** (đỏ); `SMOTE / SMOTE-Tomek` chỉ lệch nhẹ **`~2.0x`** (vàng cam), ổn định hơn nhiều cho nghiệp vụ.
 
 ### 3.6. Sub-tab 03 — Khảo sát tham số `k_neighbors (3, 5, 7)`
+
+> **Nhiệm vụ Sub-tab 03:** Đánh giá độ nhạy của siêu tham số `k_neighbors` (`3, 5, 7`) và kiểm tra xem resampling có làm thay đổi thứ hạng đặc trưng quan trọng của mô hình (`Feature Importance`) hay không.
 ![Khảo sát k_neighbors](streamlit_figures/03c_k_neighbors.png)
 * **Thao tác:** Đổi chỉ số quan sát ở dropdown (`PR-AUC`, `F1-Score`, `Recall`, `Precision`) hoặc bấm `Chạy khảo sát k_neighbors (3, 5, 7)`.
 * **Ý chính:** So sánh `SMOTE`, `Borderline-SMOTE`, `ADASYN` ở `sampling_strategy = 0.10`; giá trị mặc định **`k = 5`** ổn định nhất cho `SMOTE`.
@@ -148,6 +168,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 * **Ý chính:** `SMOTE` và `SMOTE-Tomek` bảo toàn tốt cấu trúc đặc trưng (**`ρ = 0.8585`**), còn `RUS` bị méo xuống **`ρ = 0.7775`** do mất quá nhiều mẫu hợp lệ. Các biến cốt lõi nhất là **`V17`, `V14`, `V10`, `V12`, `V16`**.
 
 ### 3.8. Sub-tab 04 — Phân loại `35` ca gian lận (`FN`)
+
+> **Nhiệm vụ Sub-tab 04:** Điều tra nguyên nhân gốc rễ khiến một số ca gian lận bị hầu hết phương pháp bỏ sót (`False Negative`).
 ![4 chỉ số phân loại 35 ca gian lận](streamlit_figures/03d_fn_kpis.png)
 * Trong tổng `35` ca gian lận: **`4` ca `Hard Overlap`** (bị `≥ 8/9` phương pháp bỏ sót), **`3` ca vùng biên (`Borderline`)**, **`7` ca ngoại lai (`Outlier`)**.
 
@@ -157,6 +179,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 * **Ý chính:** Các điểm nằm **trên đường chéo `y = x`** gần lớp hợp lệ hơn lớp gian lận → đây là giới hạn chồng lấn tự nhiên của dữ liệu, không thể ép Recall lên `100%` mà không nổ hàng loạt `FP`.
 
 ### 3.10. Sub-tab 05 — Ma trận tương quan trước & sau SMOTE (Tập Train)
+
+> **Nhiệm vụ Sub-tab 05:** Quy tụ **4 biểu đồ chẩn đoán chống rò rỉ** từ `src/diagnostics.py` (tương quan, giảm chiều 2D, boxplot, đường cong học tập) cùng thư viện đối chiếu riêng từ `.ipynb` (`NearMiss v1`).
 ![Ma trận tương quan trước và sau SMOTE](streamlit_figures/03e_diag_corr.png)
 * **Ý chính:** Ở dữ liệu gốc lệch `1 : 570`, tín hiệu tương quan với `Class` bị mờ; sau `SMOTE (0.10)` hiện rõ tương quan **âm** (`V14 = -0.78`, `V12 = -0.75`, `V17 = -0.72`) và **dương** (`V4 = +0.66`, `V11 = +0.65`, `V2 = +0.51`).
 
@@ -180,7 +204,11 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 
 ## 4. Demo Chấm Điểm Thực Tế (`04 · Chấm điểm Live & Batch`)
 
+> **Nhiệm vụ chính:** Đưa mô hình tốt nhất đã huấn luyện (`SMOTE-Tomek + Random Forest`, ngưỡng `0.43`) vào **vận hành mô phỏng** — chấm điểm từng giao dịch lẻ kèm giải thích nguyên nhân (`Live`) và rà soát hàng loạt tệp CSV để xuất báo cáo (`Batch Audit`).
+
 ### 4A.1. Nhập giao dịch đơn lẻ (`Live Inference`)
+
+> **Nhiệm vụ 4A (Live):** Mô phỏng kiểm tra tức thời 1 giao dịch khi quẹt thẻ (chặn / xem xét OTP / phê duyệt) và chỉ ra những biến PCA nào đẩy tăng rủi ro.
 ![Tham số đầu vào Live Inference](streamlit_figures/04a_live_inputs.png)
 * **Cách demo trước giảng viên:**
   1. Bấm **`Hợp lệ · $42.5`** (hoặc giữ mặc định) → thấy xác suất thấp, **`PHÊ DUYỆT`**.
@@ -202,6 +230,8 @@ Mở `http://localhost:8501`, trình bày lần lượt theo **4 mục ở thanh
 * **Cách đọc:** Tính đóng góp tương đối theo **`|Z-score| × Feature Importance`**. Cột đỏ là biến lệch khỏi phân phối bình thường (`|Z| >= 1.5`) — ở ca `Đêm · $750`, **`V14, V12, V17, V10`** chiếm tới **`~78%`** rủi ro.
 
 ### 4B. Quét lô giao dịch CSV (`Batch Audit`)
+
+> **Nhiệm vụ 4B (Batch):** Rà soát cùng lúc nhiều giao dịch từ file CSV, lọc nhanh các ca vượt ngưỡng rủi ro và xuất file `audit_report.csv` phục vụ kiểm toán.
 
 ![Tải tệp CSV và ngưỡng phân loại lô](streamlit_figures/04b_batch_upload.png)
 ![4 KPI quét lô CSV](streamlit_figures/04b_batch_kpis.png)
