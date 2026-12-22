@@ -2497,8 +2497,8 @@ def _get_cached_resampling_viz(
         r_key, y_arr, y_res, n_fraud_pre_clean=n_fraud_pre_clean
     )
 
-    X_res_df = pd.DataFrame(X_res, columns=X_arr.columns)
-    y_res_s = pd.Series(y_res)
+    X_res_df = pd.DataFrame(X_res, columns=X_arr.columns).reset_index(drop=True)
+    y_res_s = pd.Series(y_res).reset_index(drop=True)
 
     if r_key == "rus":
         res_normal = X_res_df[y_res_s == 0]
