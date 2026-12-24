@@ -23,14 +23,25 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger(__name__)
 
 
-def print_table(df, columns):
-    """Print dataframe nicely, with fallback if tabulate is not installed."""
+def print_table(df, columns, headers=None, floatfmt=None):
+    """Print dataframe cleanly in terminal without wide line-wrapping."""
     avail = [c for c in columns if c in df.columns]
+    tbl = df[avail].copy().fillna("N/A")
+    if headers:
+        tbl = tbl.rename(columns={c: headers.get(c, c) for c in avail})
     try:
         from tabulate import tabulate
-        print(tabulate(df[avail], headers="keys", tablefmt="fancy_grid", showindex=False))
+        print(
+            tabulate(
+                tbl,
+                headers="keys",
+                tablefmt="simple",
+                showindex=False,
+                floatfmt=floatfmt if floatfmt is not None else ".4f",
+            )
+        )
     except ImportError:
-        print(df[avail].to_markdown(index=False) if hasattr(df, "to_markdown") else df[avail].to_string(index=False))
+        print(tbl.to_string(index=False))
 
 
 def _parse_sampling_strategy(value: str):
@@ -268,7 +279,7 @@ def main():
     print("\n" + "=" * 105)
     print(f" BẢNG KẾT QUẢ XỬ LÝ MẤT CÂN BẰNG (CỐ ĐỊNH: {args.classifier.upper()} | {eval_desc})")
     print("=" * 105)
-    display_cols = [
+    perf_cols = [
         "resampler_display",
         "sampling_strategy",
         "recall",
@@ -277,12 +288,47 @@ def main():
         "precision",
         "nested_opt_threshold_mean",
         "nested_opt_f1_score",
+    ]
+    perf_headers = {
+        "resampler_display": "Phương pháp",
+        "sampling_strategy": "Tỷ lệ",
+        "recall": "Recall",
+        "f1_score": "F1",
+        "pr_auc": "PR-AUC",
+        "precision": "Prec",
+        "nested_opt_threshold_mean": "Th*",
+        "nested_opt_f1_score": "F1*",
+    }
+    print_table(
+        results_df,
+        perf_cols,
+        headers=perf_headers,
+        floatfmt=("", "", ".4f", ".4f", ".4f", ".4f", ".2f", ".4f"),
+    )
+
+    cost_cols = [
+        "resampler_display",
         "brier_score",
         "mean_pred_prob",
+        "prior_shift_ratio",
         "fraud_amount_caught",
         "total_financial_cost",
     ]
-    print_table(results_df, display_cols)
+    cost_headers = {
+        "resampler_display": "Phương pháp",
+        "brier_score": "Brier",
+        "mean_pred_prob": "Mean P",
+        "prior_shift_ratio": "Shift (x)",
+        "fraud_amount_caught": "Thu hồi ($)",
+        "total_financial_cost": "Chi phí ($)",
+    }
+    print("\n--- Hiệu chuẩn xác suất & Chi phí tài chính ---")
+    print_table(
+        results_df,
+        cost_cols,
+        headers=cost_headers,
+        floatfmt=("", ".6f", ".6f", ".2f", ",.2f", ",.2f"),
+    )
 
     print(f"\n[BEST PIPELINE] Phương pháp đạt hiệu quả tốt nhất: {best_model_name}")
     print("Báo cáo và biểu đồ đã được lưu trữ tại:")
